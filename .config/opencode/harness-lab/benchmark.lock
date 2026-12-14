@@ -1,0 +1,11 @@
+# Benchmark lock v3 - generated 2026-12-14
+# Immutable reference: any change needs a version bump, changelog and auditor approval.
+efdd9358e5e9d610ed879933f9bbe387e6a99681664f6f286549402165ce0c40  tasks.yaml
+13a7f74b40f219ac2b35c1c873b5f433275b56b8f71fc7e17a2b32afba3b5772  benchmarks/tasks.v2.yaml
+83df2ff20f7c053345b08daf8921b0f2c258aeeeb7561fd989d390c1abfe2236  benchmarks/v2.lock
+6449c8c6961089fc9487cd422b15eebac163980c7c133e7c1cdc36fa428bfc21  impact.yaml
+76e58feb65da989b590b3ae1a18b77b442837c674839cd1fe56b46779193a78c  checks/agents/dogma/dogma-check.sh
+d3e7ef10c28d6bafe95cf8b99d589e2d3b3f3614f4f08614e5eb8131b01de63a  checks/workflow/handoff-build.sh
+fefdd239a49c4ae1c3e954ed0bc0626e7c8425e572e96abd61f96e2c3c1811a3  subjects/build/resolved.json
+51995f1bb4b2e38ae5bfc488fb7efa6af0297adec5d1a3c5ebd39b3cec87a415  subjects/agentic-coding-dogma/resolved.json
+3122835490d78f1e825826359cce398d6801844621f8aefea913da2ea20e0e77  subjects/global-config.json

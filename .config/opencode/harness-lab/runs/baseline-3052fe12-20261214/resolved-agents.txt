@@ -1,0 +1,13 @@
+agentic-coding-dogma
+Build
+Compaction
+Explore
+General
+harness-auditor
+harness-evolver
+Plan
+security-auditor
+Summary
+Title
+vibecode-rescue
+vibe-phase-reviewer

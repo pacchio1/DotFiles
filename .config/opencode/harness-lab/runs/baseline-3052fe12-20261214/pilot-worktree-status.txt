@@ -1,0 +1,7 @@
+ M scripts/riordina.sh
+?? .config/opencode/agents/harness-auditor.md
+?? .config/opencode/agents/harness-evolver.md
+?? .config/opencode/harness-lab/
+?? .config/opencode/harness-templates/
+?? docs/
+?? scripts/test_riordina.sh

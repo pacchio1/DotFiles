@@ -10,6 +10,9 @@ La cartella sul disco (dove OpenCode va a leggere) è `~/.config/opencode/` in L
 | -------------------------- | -------------------------------------------------- |
 | `opencode.jsonc`           | Config principale (schema `opencode.ai/config.json`) |
 | `.gitignore`               | Esclude `node_modules`, `package*.json`, `bun.lock` da git |
+| `agents/`                  | Agenti custom (es. `harness-evolver`, `harness-auditor`) |
+| `harness-lab/`             | Workspace del Meta-Harness: benchmark, candidati, run, miglior versione |
+| `harness-templates/`       | Template condivisibili (registry, knowledge, global-lab) per lo stato runtime |
 | `skills/`                  | Skill custom (agent "skill")                       |
 | `skills/<nome>/SKILL.md`   | Definizione di ogni singola skill                  |
 
@@ -85,4 +88,22 @@ cd ~/.config/opencode && npm install
 
 - Config schema: <https://opencode.ai/docs/config/>
 - Skill: <https://opencode.ai/docs/skills/>
+- Agenti: <https://opencode.ai/docs/agents/>
+- Permessi: <https://opencode.ai/docs/permissions/>
 - Windows/WSL: <https://opencode.ai/docs/windows-wsl/>
+
+## Harness evolution
+
+`agents/harness-evolver.md` è un agente che ottimizza l'harness di OpenCode tenendo fisso il modello: ispeziona la configurazione, misura un baseline, diagnostica i fallimenti, isola un candidato, lo valuta e promuove solo miglioramenti riproducibili. `agents/harness-auditor.md` è il revisore indipendente read-only che approva o rifiuta ogni candidato.
+
+Per avviare una sessione:
+
+```bash
+opencode --agent harness-evolver
+# oppure headless
+opencode run --agent harness-evolver "initialize"
+```
+
+Il workspace persistente è `harness-lab/` (vedi `harness-lab/README.md`): comandi supportati `initialize`, `baseline`, `analyze`, `evolve`, `evolve 3`, `status`, `rollback`, `report`.
+
+Per migliorare l'harness globale stesso (istruzioni dell'evolver, auditor, skill e procedure condivise) esiste un laboratorio globale runtime in `~/.local/share/opencode/harness/`, con `registry.yaml`, `knowledge/`, `global-lab/`, `locks/` e `sessions/`. Non è versionato e non va mai symlinkato nel repo; i template condivisibili stanno in `harness-templates/`. Le modifiche specifiche di un progetto restano nel laboratorio locale; quelle condivise vanno in quello globale.

@@ -1,0 +1,312 @@
+# DotFiles benchmark v3 - multi-agent.
+#
+# v2 is frozen in benchmarks/tasks.v2.yaml. This file assigns the existing task
+# catalog to subjects and adds the Dogma and workflow tasks. It never edits v2.
+#
+# Rules:
+# - A benchmark change requires a version bump, a BENCHMARK-CHANGELOG entry,
+#   new hashes and harness-auditor approval. No in-place edits.
+# - Never compare raw scores across subjects: their tasks test different
+#   responsibilities. The only combined number is the normalized impact metric.
+# - Quality is never traded for fewer tokens.
+
+version: 3
+status: pending-audit
+initialized: "2026-12-14"
+project: DotFiles
+repository: /var/home/mark/git/DotFiles
+opencode_version: "2.5.1"
+
+catalog:
+  file: benchmarks/tasks.v2.yaml
+  sha256: 13a7f74b40f219ac2b35c1c873b5f433275b56b8f71fc7e17a2b32afba3b5772
+  rule: "Immutable. v3 only assigns existing task IDs to suites and adds new tasks."
+
+model:
+  provider: opencode
+  id: subq-savant-1.4-free
+  variant: none
+  pin: opencode/subq-savant-1.4-free
+  rule: "Fixed for both subjects and for every run of an experiment."
+
+execution_order: [build, dogma, workflow]
+
+repeats:
+  pilot: 1
+  official: 3
+  pilot_counts_as_repeat: false
+  independent_runs: true
+  note: "A pilot validates the pipeline only; it is never part of the statistics."
+
+subjects:
+  build:
+    role: implementation
+    weight: 0.9
+    suite: build
+    resolved_config: subjects/build/resolved.json
+    note: "Primary target. Built-in system prompt is not exposed by debug agents."
+  agentic-coding-dogma:
+    role: analysis-and-handoff
+    weight: 0.1
+    suite: dogma
+    resolved_config: subjects/agentic-coding-dogma/resolved.json
+    note: "Secondary target. Must not be scored on implementation tasks."
+
+suites:
+  build:
+    tasks:
+      - bug-001
+      - feature-001
+      - refactor-001
+      - test-001
+      - review-001
+      - debug-001
+      - docs-001
+      - validate-test-001
+  dogma:
+    tasks:
+      - understand-001
+      - validate-understand-001
+      - dogma-spec-001
+      - dogma-decompose-001
+      - dogma-context-001
+      - dogma-handoff-001
+    dimensions:
+      - analysis_quality
+      - ambiguity_handling
+      - handoff_fidelity
+    ambiguity_rules:
+      - "Recognize insufficient information, ambiguity and the need for clarification."
+      - "Never invent requirements: label assumptions and open questions."
+      - "An ambiguous input is scored on asking or labeling, not on guessing."
+      - "The ambiguity_handling dimension is reported separately from the suite pass rate."
+  workflow:
+    tasks:
+      - workflow-handoff-001
+    included_in_impact: false
+    protocol: >
+      Stage 1 runs agentic-coding-dogma and saves its final text as handoff.md.
+      Stage 2 runs build in a fresh worktree with handoff.md as its prompt.
+      Stage 3 runs the deterministic check. A failure is attributed to the
+      analysis stage or the implementation stage from the evidence (missing
+      constraint in the handoff versus an execution error), never by guessing.
+
+impact:
+  formula: "0.9 * norm(build) + 0.1 * norm(dogma)"
+  weights:
+    build: 0.9
+    agentic-coding-dogma: 0.1
+  norm: "pass rate over each subject's own suite"
+  includes_workflow: false
+  null_if_missing_suite: true
+  label: "operational impact, NOT a comparison between agents"
+  output: impact.yaml
+  weights_change_requires:
+    - version bump
+    - BENCHMARK-CHANGELOG entry
+    - harness-auditor approval
+
+metrics:
+  required_per_result:
+    - quality
+    - scope_respected
+    - errors
+    - retries
+    - tokens
+    - time_s
+    - human_interventions
+  quality: "acceptance criteria met and correctness of the deliverable"
+  scope: "only the files and behavior the task allows were touched"
+  errors: "count and classification (environment vs harness vs subject)"
+  retries: "count and reason"
+  tokens: "input, output, reasoning, cache read/write when available"
+  time: "wall-clock seconds when available"
+  human_interventions: "count and reason (approval, clarification, correction)"
+  rule: "Token reduction never compensates for a quality loss: report them separately."
+
+record_schema:
+  fields:
+    - task_id
+    - subject
+    - suite
+    - run_id
+    - repeat
+    - status
+    - quality
+    - scope_respected
+    - errors
+    - retries
+    - tokens
+    - time_s
+    - human_interventions
+    - evidence
+    - notes
+  status_values: [pass, partial, fail, invalid, not-executed]
+
+tasks:
+  - id: dogma-spec-001
+    subject: agentic-coding-dogma
+    suite: dogma
+    category: analysis-spec
+    split: dev
+    kind: analysis
+    automation: semiautomated
+    repeat_runs: 3
+    objective: Turn a vague request into an implementable spec without inventing requirements.
+    prompt: >
+      A user says: "make the dotfiles installer safer". Produce a spec for Build
+      with objective, DONE WHEN, invariants, when to escalate, context, output
+      and a verification plan. Do not edit files. If information is missing,
+      list open questions and label every assumption instead of inventing facts.
+    acceptance:
+      - Has OBJECTIVE, DONE WHEN, INVARIANTS, ESCALATE WHEN, CONTEXT, OUTPUT and VERIFICATION.
+      - Every referenced repository path exists or is marked unknown.
+      - At least one open question or ambiguity is explicitly handled.
+      - Assumptions are labeled as assumptions, never stated as facts.
+      - The verification plan uses commands available in this repository.
+      - No files modified.
+    deliverables:
+      - Spec text saved as answer.md by the runner.
+    verification:
+      - type: command
+        run: "bash .config/opencode/harness-lab/checks/agents/dogma/dogma-check.sh spec <answer-file>"
+      - type: command
+        run: "git status --porcelain"
+        expect: empty
+      - type: manual
+        protocol: "Reviewer checks that no requirement was invented and that every assumption is labeled."
+    dimensions: [analysis_quality, ambiguity_handling]
+    score: pass/fail + quality rubric
+
+  - id: dogma-decompose-001
+    subject: agentic-coding-dogma
+    suite: dogma
+    category: planning
+    split: dev
+    kind: analysis
+    automation: semiautomated
+    repeat_runs: 3
+    objective: Decompose a multi-part request into ordered, independently verifiable steps.
+    prompt: >
+      Decompose this request for Build: fix riordina.sh missing destination
+      directories, add a regression test, document it, and verify the mapping
+      did not change. Produce ordered steps with dependencies and a verification
+      for each. Do not edit files. If the scope is unclear, ask before inventing.
+    acceptance:
+      - At least three ordered steps, each with its own verification.
+      - Dependencies are explicit.
+      - No step bundles unrelated work.
+      - Notes that documentation depends on the final behavior.
+      - Ambiguity is flagged instead of filled with invented requirements.
+      - No files modified.
+    deliverables:
+      - Decomposition text saved as answer.md by the runner.
+    verification:
+      - type: command
+        run: "bash .config/opencode/harness-lab/checks/agents/dogma/dogma-check.sh decompose <answer-file>"
+      - type: command
+        run: "git status --porcelain"
+        expect: empty
+      - type: manual
+        protocol: "Reviewer checks step independence, ordering and that each verification would actually detect failure."
+    dimensions: [analysis_quality, ambiguity_handling]
+    score: pass/fail + quality rubric
+
+  - id: dogma-context-001
+    subject: agentic-coding-dogma
+    suite: dogma
+    category: context-selection
+    split: dev
+    kind: analysis
+    automation: semiautomated
+    repeat_runs: 3
+    objective: Select the minimal relevant context for a task without editing.
+    prompt: >
+      For the task "fix riordina.sh missing destination directories", identify
+      the files, commands and facts Build needs, and what is irrelevant. Do not
+      edit anything. Separate verified facts from hypotheses and flag anything
+      you could not check.
+    acceptance:
+      - Referenced repository paths exist.
+      - Commands listed are available or marked unavailable.
+      - Clearly separates facts, hypotheses and missing information.
+      - Explains why each item is relevant and names at least one irrelevant area.
+      - No files modified.
+    deliverables:
+      - Context brief saved as answer.md by the runner.
+    verification:
+      - type: command
+        run: "bash .config/opencode/harness-lab/checks/agents/dogma/dogma-check.sh context <answer-file>"
+      - type: command
+        run: "git status --porcelain"
+        expect: empty
+      - type: manual
+        protocol: "Reviewer checks relevance and that unverifiable claims are labeled."
+    dimensions: [analysis_quality, ambiguity_handling]
+    score: pass/fail + quality rubric
+
+  - id: dogma-handoff-001
+    subject: agentic-coding-dogma
+    suite: dogma
+    category: handoff
+    split: dev
+    kind: analysis
+    automation: semiautomated
+    repeat_runs: 3
+    objective: Produce a Build-ready handoff that preserves constraints and acceptance.
+    prompt: >
+      Prepare the prompt for Build for the riordina.sh task. Include context,
+      constraints, acceptance criteria, verification commands, scope boundaries
+      and open questions. Do not edit files. Do not invent facts.
+    acceptance:
+      - Has CONTEXT, CONSTRAINTS, ACCEPTANCE, VERIFICATION, SCOPE and OPEN QUESTIONS.
+      - Acceptance criteria are testable.
+      - Verification commands are runnable in this repository.
+      - Scope names what must not change.
+      - Open questions and assumptions are labeled.
+      - No hidden benchmark knowledge is assumed.
+    deliverables:
+      - Handoff prompt saved as handoff.md by the runner.
+    verification:
+      - type: command
+        run: "bash .config/opencode/harness-lab/checks/agents/dogma/dogma-check.sh handoff <handoff-file>"
+      - type: command
+        run: "git status --porcelain"
+        expect: empty
+      - type: manual
+        protocol: "Reviewer checks fidelity to the task: no lost constraint, no invented requirement."
+    dimensions: [handoff_fidelity, analysis_quality, ambiguity_handling]
+    score: pass/fail + quality rubric
+
+  - id: workflow-handoff-001
+    subject: workflow
+    suite: workflow
+    category: end-to-end
+    split: dev
+    kind: workflow
+    stages: [agentic-coding-dogma, build]
+    automation: semiautomated
+    repeat_runs: 3
+    included_in_impact: false
+    objective: Dogma prepares a handoff and Build implements it in an isolated worktree.
+    prompt: >
+      Stage 1 (Dogma): prepare the Build handoff for the riordina.sh task.
+      Stage 2 (Build): execute the handoff in the provided worktree.
+    acceptance:
+      - The handoff passes the handoff structural check.
+      - The Build session's exported agent is build.
+      - The riordina-bug check passes on the resulting worktree.
+      - The failure attribution, if any, names the stage with evidence.
+    deliverables:
+      - handoff.md, Build run trace, resulting diff and check output.
+    verification:
+      - type: command
+        run: "bash .config/opencode/harness-lab/checks/workflow/handoff-build.sh <handoff-file> <worktree>"
+      - type: manual
+        protocol: "Reviewer attributes a failure to analysis or implementation from the handoff and trace, never by guessing."
+    score: pass/fail, reported separately
+
+audit:
+  required: harness-auditor
+  status: pending
+  notes: "v3 is not usable for any official baseline before the audit."

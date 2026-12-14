@@ -1,0 +1,26 @@
+id: canary-dogma-20261214
+date: 2026-12-14
+kind: runtime-canary
+opencode_version: "2.5.1"
+provider: opencode
+model: subq-savant-1.4-free
+variant: none
+agent_requested: agentic-coding-dogma
+agent_exported: agentic-coding-dogma
+session_id: ses_d8a8d51bdffeL4a3Vyrir9Pagn
+isolation: "--standalone + temporary OPENCODE_DB + temporary project"
+command: "OPENCODE_DB=<temp>/opencode.db opencode run --standalone --agent agentic-coding-dogma --model opencode/subq-savant-1.4-free --format json --archived <canary prompt>"
+expected_marker: DOGMA_CANARY_OK
+observed_text: "DOGMA_CANARY_OK"
+result: pass
+steps: 2
+event_span_s: 4.86
+event_span_note: "Span between emitted events, not wall-clock; the command was not timed."
+tokens: {input: 9488, output: 52, reasoning: 120, cache_read: 6912, cache_write: 0}
+cost: 0
+errors: 0
+retries: 0
+skill_calls: [agentic-coding-dogma]
+notes:
+  - "Agent identity is proven by the exported session agent field, not by the output text alone."
+  - "Single run: proves the path, not statistical reliability."

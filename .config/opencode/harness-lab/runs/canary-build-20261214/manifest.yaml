@@ -1,0 +1,25 @@
+id: canary-build-20261214
+date: 2026-12-14
+kind: runtime-canary
+opencode_version: "2.5.1"
+provider: opencode
+model: subq-savant-1.4-free
+variant: none
+agent_requested: build
+agent_exported: build
+session_id: ses_d8a8d900fffeGkPP7ZovOELOo8
+isolation: "--standalone + temporary OPENCODE_DB + temporary project"
+command: "OPENCODE_DB=<temp>/opencode.db opencode run --standalone --agent build --model opencode/subq-savant-1.4-free --format json --archived <canary prompt>"
+expected_marker: BUILD_CANARY_OK
+observed_text: "BUILD_CANARY_OK"
+result: pass
+steps: 1
+event_span_s: 0.275
+event_span_note: "Span between emitted events, not wall-clock; the command was not timed."
+tokens: {input: 5702, output: 8, reasoning: 0, cache_read: 1024, cache_write: 0}
+cost: 0
+errors: 0
+retries: 0
+notes:
+  - "Agent identity is proven by the exported session agent field, not by the output text alone."
+  - "Single run: proves the path, not statistical reliability."

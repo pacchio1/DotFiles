@@ -1,0 +1,7 @@
+e96773ff22f9e49d303c35aad857b035868face273c027421bb4595f5825c159  /var/home/mark/.config/opencode/opencode.jsonc
+a03ed97a456654aefb4a5737ce5b60e181fb557d5fb1a9b560a937e0a10347c6  .config/opencode/agents/agentic-coding-dogma.md
+06add5bf65414c06223aaf5ab5431340ef6aab420b62fbc008c35364dee5b139  .config/opencode/agents/harness-auditor.md
+bfd55184e193719f75fc8aafe2f6229a34ab3f4a18dc537232e708504acde9a0  .config/opencode/agents/harness-evolver.md
+752c4893b7a286e9e4c3576cd25c17cac690bf1d288edf4ad016f76b74242396  .config/opencode/agents/security-auditor.md
+738669292ef4b585b5718bc401af919cf2657b84c51b9cb82280226f625b638c  .config/opencode/agents/vibecode-rescue.md
+f8a8e1a0d95621a46b1cdff6f94311138fc6dfa3a063efbb9ee53da5d330921a  .config/opencode/agents/vibe-phase-reviewer.md

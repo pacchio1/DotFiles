@@ -1,0 +1,32 @@
+# Operational impact aggregate (template).
+#
+# This is NOT an agent comparison and NOT an individual score.
+# It is only meaningful when both suites have valid official runs.
+# Filled by the evaluator after the baselines; null until then.
+
+version: 1
+label: "operational impact, NOT a comparison between agents"
+formula: "0.9 * norm(build) + 0.1 * norm(dogma)"
+weights:
+  build: 0.9
+  agentic-coding-dogma: 0.1
+norm: "pass rate over each subject's own suite"
+includes_workflow: false
+null_if_missing_suite: true
+
+inputs:
+  build_run: null
+  dogma_run: null
+
+subject_scores:
+  build: null
+  agentic-coding-dogma: null
+
+impact: null
+coverage: none
+computed_at: null
+
+notes:
+  - "Weights change only with a version bump, changelog and harness-auditor approval."
+  - "Workflow end-to-end results are reported separately."
+  - "Never compare the raw Dogma and Build scores directly."

@@ -1,0 +1,29 @@
+# Global Meta-Harness registry.
+#
+# Single index of every harness lab known to this machine. The agent reads it at
+# the start of a session and updates it after `initialize` or a promotion.
+# Never store secrets here.
+
+version: 1
+updated: null
+
+paths:
+  global_lab: global-lab
+  knowledge: knowledge
+  locks: locks
+  sessions: sessions
+
+repositories: []
+# - id: dotfiles
+#   path: /var/home/mark/git/DotFiles
+#   lab: .config/opencode/harness-lab
+#   stack: [bash, gnome-shell-js, python, csharp, opencode-config]
+#   model: null
+#   last_baseline: null
+#   best: null
+#   notes: ""
+
+global_experiments:
+  # Filled by the evolver: id, scope, candidate, verdict, promoted, date.
+  best: null
+  history: []

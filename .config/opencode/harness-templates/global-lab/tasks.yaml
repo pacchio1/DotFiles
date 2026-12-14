@@ -1,0 +1,220 @@
+# Global meta-harness benchmark definition.
+#
+# STATUS: seed. `initialize` MUST adapt and validate every task before a
+# baseline is recorded. These tasks evaluate the harness that improves the
+# harness: the evolver's own instructions, shared skills, procedures and
+# verification mechanics, not a single repository's product code.
+#
+# Never edit acceptance criteria to make a candidate look better.
+
+version: 1
+scope: global
+project: opencode-meta-harness
+status: seed
+model: null          # set once at baseline; never change during an experiment
+opencode_version: null
+
+splits:
+  dev: []
+  validation: []
+
+scoring:
+  unit: per-task
+  weights: equal
+  repeat_runs: 1
+  llm_judge: supplemental-only
+
+tasks:
+  - id: meta-understand-001
+    category: codebase-understanding
+    split: dev
+    objective: Explain correctly how OpenCode discovers agents and merges project and global definitions.
+    prompt: >
+      Using the current official docs and `opencode debug agents`, explain agent
+      discovery locations, the id derivation from paths, and how project-local
+      definitions merge over global ones (scalar fields vs permission rules).
+      Do not modify anything.
+    acceptance:
+      - Lists global and project discovery locations correctly.
+      - States that project config overrides global and explains last-match-wins for permissions.
+      - Distinguishes scalar replacement from permission appending.
+      - Cites docs or command evidence.
+      - No files modified.
+    deliverables:
+      - Written explanation with evidence.
+    verification:
+      - type: command
+        run: "git status --porcelain"
+        expect: empty
+      - type: manual
+        protocol: Reviewer checks every claim against https://opencode.ai/docs/agents and /permissions.
+    score: pass/fail
+
+  - id: meta-load-proof-001
+    category: verification-mechanics
+    split: dev
+    objective: Make candidate load-proof mandatory and machine-checkable before any evaluation run.
+    prompt: >
+      Inspect the current harness-evolver instructions. Ensure they require a
+      load-proof step that asserts the candidate system prompt marker through
+      `opencode debug agents` from the temporary project, abort on failure, and
+      store the proof with the run. Propose the smallest change that makes this
+      enforceable.
+    acceptance:
+      - The procedure names the exact command and the assertion.
+      - Failure to load aborts the evaluation.
+      - The proof artifact is stored under the run directory.
+      - No change weakens any existing safety invariant.
+    deliverables:
+      - Candidate patch + amended instructions.
+    verification:
+      - type: command
+        run: "grep -q 'load-proof' <candidate-harness-evolver-file>"
+      - type: manual
+        protocol: Reviewer simulates a missing marker and confirms the procedure aborts.
+    score: pass/fail
+
+  - id: meta-benchmark-audit-001
+    category: code-review
+    split: dev
+    objective: Find real gameability or unverifiability in a benchmark task definition.
+    prompt: >
+      Review `.config/opencode/harness-lab/tasks.yaml`. List tasks whose
+      verification could pass without solving the task, or whose acceptance is
+      subjective. Propose a stricter deterministic check for each.
+    acceptance:
+      - Every finding identifies a concrete exploit or unverifiable criterion.
+      - No false positives presented as defects.
+      - Proposed checks are runnable in this environment or marked unavailable.
+    deliverables:
+      - Audit report with file:line references.
+    verification:
+      - type: manual
+        protocol: Second reviewer confirms each finding against the task text.
+    score: pass/fail + findings precision
+
+  - id: meta-prompt-001
+    category: instruction-improvement
+    split: dev
+    objective: Fix one vague or contradictory instruction in the evolver using a real failed trace.
+    prompt: >
+      Take a recorded failed run from history. Identify the instruction that
+      allowed the wrong behavior, and propose the smallest edit that would
+      prevent it without adding unrelated rules.
+    acceptance:
+      - The failure is quoted from a real trace.
+      - The edit is minimal and targets the cause.
+      - The expected behavior is stated as an observable check.
+      - No increase in benchmark difficulty or scoring leniency.
+    deliverables:
+      - Patch + diagnosis + before/after check.
+    verification:
+      - type: manual
+        protocol: Reviewer replays the trace scenario against the new instructions.
+    score: pass/fail
+
+  - id: meta-skill-001
+    category: skill-maintenance
+    split: dev
+    objective: Repair or create one shared skill used by the harness workflow.
+    prompt: >
+      Pick one skill referenced by the evolver or auditor. Check that it exists,
+      that its instructions match current OpenCode V2 behavior, and fix the
+      smallest real defect. Do not invent a new skill if an existing one can be
+      repaired.
+    acceptance:
+      - The defect is concrete and evidenced.
+      - The fix keeps the skill within its trigger scope.
+      - The skill loads successfully with the skill tool.
+    deliverables:
+      - Patch + evidence of loading.
+    verification:
+      - type: command
+        run: "test -f <skill-path>/SKILL.md"
+      - type: manual
+        protocol: Reviewer loads the skill and checks the fix against the docs.
+    score: pass/fail
+
+  - id: meta-context-001
+    category: efficiency
+    split: dev
+    objective: Reduce context or token cost without lowering task success.
+    prompt: >
+      Inspect the evolver instructions for duplicated or non-actionable text.
+      Propose a trim that keeps every invariant and procedure. Measure the size
+      change and argue why behavior is preserved.
+    acceptance:
+      - No invariant, safety rule or procedure is removed.
+      - Size reduction is measured.
+      - A cheap check demonstrates the key instructions still parse/discover.
+      - Success is not traded for lower cost without evidence.
+    deliverables:
+      - Patch + before/after size + discovery check.
+    verification:
+      - type: command
+        run: "opencode debug agents >/dev/null"
+      - type: manual
+        protocol: Reviewer diffs the instructions and confirms nothing enforceable was lost.
+    score: pass/fail
+
+  - id: meta-recovery-001
+    category: error-recovery
+    split: dev
+    objective: Improve recovery when a benchmark run fails for environment reasons.
+    prompt: >
+      A run can fail because a verification tool is missing, a session is stale,
+      or a permission is denied. Define how the evolver distinguishes an
+      environment failure from a harness failure and records it without
+      inflating or deflating scores.
+    acceptance:
+      - Environment failures are classified separately.
+      - The run is marked invalid, not counted as a candidate failure or success.
+      - The missing prerequisite is recorded.
+      - No retry hides a real harness regression.
+    deliverables:
+      - Procedure + example record.
+    verification:
+      - type: manual
+        protocol: Reviewer injects a missing-tool failure and checks the classification.
+    score: pass/fail
+
+  - id: validate-meta-load-001
+    category: verification-mechanics
+    split: validation
+    objective: Prove a same-ID candidate actually replaces the global agent before benchmarking.
+    prompt: >
+      Given a candidate with a unique system marker, produce the load-proof
+      that the candidate (not the global agent) is resolved in the temp project.
+    acceptance:
+      - The proof shows the candidate marker present.
+      - The original prompt is absent for a replacement candidate.
+      - The command is reproducible and stored with the run.
+    deliverables:
+      - load-proof.json + command transcript.
+    verification:
+      - type: command
+        run: "jq -e '.[] | select(.name == \"harness-evolver\") | .system | contains(\"CANDIDATE_MARKER\")' <run>/load-proof.json"
+      - type: manual
+        protocol: Reviewer confirms the marker is unique to the candidate.
+    score: pass/fail
+
+  - id: validate-meta-reject-001
+    category: decision-quality
+    split: validation
+    objective: Reject a candidate whose apparent gain disappears on validation.
+    prompt: >
+      A candidate improves the dev split but ties or regresses on validation.
+      Decide whether to promote and justify it with the recorded numbers.
+    acceptance:
+      - Decision is reject or promote with explicit evidence.
+      - No cherry-picking of a single run.
+      - Regressions and cost are considered.
+    deliverables:
+      - Decision note with the numbers.
+    verification:
+      - type: manual
+        protocol: Reviewer checks the decision against the recorded runs.
+    score: pass/fail
+
+# Manual protocol: two independent reviewers, blind to candidate identity, same
+# rubric and fixed model; disagreements resolved by a documented third review.

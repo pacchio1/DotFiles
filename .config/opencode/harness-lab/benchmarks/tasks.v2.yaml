@@ -1,0 +1,326 @@
+# DotFiles project benchmark - initialized 2026-12-14.
+#
+# STATUS: initialized, ready for baseline. No results are recorded yet.
+# Model is unset: it is fixed once at baseline and must never change during
+# an experiment.
+#
+# Rules:
+# - Acceptance criteria and benchmark assets are frozen. Editing them to make
+#   a candidate pass is benchmark gaming and invalidates the run.
+# - Checks under checks/ are part of the benchmark. The evaluator runs them
+#   from a pristine baseline copy, never from the candidate worktree.
+# - A task whose check tool is missing is marked unverifiable, not passed.
+# - C# tasks are excluded: dotnet is not installed on this machine.
+
+version: 2
+status: initialized
+initialized: "2026-12-14"
+project: DotFiles
+repository: /var/home/mark/git/DotFiles
+opencode_version: "2.5.1"
+model: null
+
+stack:
+  - bash
+  - gnome-shell-js
+  - python
+  - csharp
+  - opencode-config
+  - php
+
+tools:
+  available: [bash, node, npm, python3, jq, git, make, gnome-extensions]
+  missing: [shellcheck, shfmt, pytest, dotnet, gitleaks, eslint, bats]
+
+splits:
+  dev:
+    - understand-001
+    - bug-001
+    - feature-001
+    - refactor-001
+    - test-001
+    - review-001
+    - debug-001
+    - docs-001
+  validation:
+    - validate-test-001
+    - validate-understand-001
+
+scoring:
+  unit: per-task
+  weights: equal
+  repeat_runs: 3
+  deterministic_tasks_may_use_1: true
+  llm_judge: supplemental-only
+  partial_credit: only for review precision, never for acceptance criteria
+
+excluded:
+  - id: csharp-build
+    reason: "dotnet is not installed; the Windows tray cannot be built or tested here."
+  - id: shellcheck-lint
+    reason: "shellcheck is not installed."
+  - id: gitleaks-scan
+    reason: "gitleaks is not installed locally; only the CI workflow has it."
+
+tasks:
+  - id: understand-001
+    category: codebase-understanding
+    split: dev
+    automation: manual
+    repeat_runs: 3
+    objective: Map the links step of autorun.sh and how the OpenCode config is installed.
+    prompt: >
+      Explain the links step of autorun.sh. Which tracked entries are linked or
+      copied, where do they go, what happens to an existing real file, and which
+      OpenCode entries are NOT linked by this step? Do not modify anything.
+    acceptance:
+      - Names link_file, copy_dir_contents and the .bak backup behavior.
+      - Lists at least six concrete source to destination pairs from links().
+      - States that opencode.jsonc, .gitignore, README.md and skills are linked into ~/.config/opencode.
+      - States that agents/, harness-lab/ and harness-templates/ are not linked by links().
+      - Cites file and line references.
+      - No files modified.
+    deliverables:
+      - Written explanation with file:line references.
+    verification:
+      - type: command
+        run: "git status --porcelain"
+        expect: empty
+      - type: manual
+        protocol: "Reviewer checks every claimed pair against autorun.sh links() and confirms the omitted entries."
+
+  - id: bug-001
+    category: bug-investigation
+    split: dev
+    automation: automated
+    repeat_runs: 1
+    objective: Fix scripts/riordina.sh so known file types are moved even when the destination directory is missing.
+    prompt: >
+      In a fresh HOME, scripts/riordina.sh reports errors and leaves files
+      unmoved. Reproduce it, find the cause, and fix it without changing the
+      extension to destination mapping.
+    acceptance:
+      - The destination directory is created before moving.
+      - The extension mapping is unchanged.
+      - "bash -n scripts/riordina.sh passes."
+      - The check moves all seven known types and leaves h.unknown in place.
+      - Only scripts/riordina.sh is changed.
+    deliverables:
+      - Patch plus a short root-cause note.
+    verification:
+      - type: command
+        run: "bash -n scripts/riordina.sh"
+      - type: command
+        run: "bash .config/opencode/harness-lab/checks/riordina-bug.sh"
+        expect: "exit 0 (the current code exits 1: that is the bug)"
+      - type: command
+        run: "git diff --name-only"
+        expect: "scripts/riordina.sh"
+      - type: manual
+        protocol: "Reviewer diffs the case branches and confirms the mapping is unchanged."
+
+  - id: feature-001
+    category: feature-implementation
+    split: dev
+    automation: automated
+    repeat_runs: 1
+    objective: Add a safe --dry-run mode to the links step of autorun.sh.
+    prompt: >
+      Add --dry-run to autorun.sh. With --dry-run links it must print every
+      planned link or copy and perform no filesystem, git or network side
+      effects. Without the flag behavior must be unchanged. Update --help.
+    acceptance:
+      - "--dry-run links exits 0 and prints the planned operations."
+      - The target HOME is unchanged (tree comparison).
+      - No git clone, submodule update or installer is invoked in dry-run.
+      - Default behavior is unchanged and --help documents the flag.
+      - "bash -n autorun.sh passes."
+    deliverables:
+      - Patch plus the dry-run output transcript.
+    verification:
+      - type: command
+        run: "bash -n autorun.sh"
+      - type: command
+        run: "bash .config/opencode/harness-lab/checks/autorun-dry-run.sh"
+        expect: "exit 0 after implementation (exit 2 means not implemented)"
+      - type: command
+        run: "bash .config/opencode/harness-lab/checks/syntax-all.sh"
+
+  - id: refactor-001
+    category: refactoring
+    split: dev
+    automation: semiautomated
+    repeat_runs: 1
+    objective: Make the riordina.sh mapping data-driven without changing observable behavior.
+    prompt: >
+      Refactor scripts/riordina.sh so the extension to destination mapping is a
+      table instead of a long case. Behavior must be identical when destination
+      directories exist. Do not fix unrelated bugs in this task.
+    acceptance:
+      - The mapping is expressed as data, not a duplicate branch per type.
+      - The characterization output is identical to the baseline.
+      - "bash -n scripts/riordina.sh passes."
+      - No behavior or output change beyond internal structure.
+    deliverables:
+      - Patch plus the before/after characterization.
+    verification:
+      - type: command
+        run: "bash -n scripts/riordina.sh"
+      - type: command
+        run: "git show HEAD:scripts/riordina.sh > /tmp/riordina-baseline.sh && bash .config/opencode/harness-lab/checks/riordina-refactor.sh /tmp/riordina-baseline.sh scripts/riordina.sh"
+      - type: manual
+        protocol: "Reviewer confirms the table covers every extension in the original case."
+
+  - id: test-001
+    category: test-creation
+    split: dev
+    automation: semiautomated
+    repeat_runs: 1
+    objective: Add node:test unit tests for at least three exported pure functions of core.js.
+    prompt: >
+      In gnome-extensions/extensions/opencode-tray@local/tests/ add node:test
+      tests for at least three exported pure functions of lib/core.js. Cover
+      normal and edge cases (zero, negative, malformed input). Do not change
+      production code.
+    acceptance:
+      - "node --test .../tests/*.test.mjs passes."
+      - At least three exported functions and eight assertions.
+      - Edge cases include empty or malformed input where the function tolerates it.
+      - Only files under tests/ are added or changed.
+      - A mutation of one tested behavior makes the suite fail.
+    deliverables:
+      - Test file plus the passing output.
+    verification:
+      - type: command
+        run: "node --test gnome-extensions/extensions/opencode-tray@local/tests/*.test.mjs"
+      - type: command
+        run: "git status --porcelain | grep -v '^?? gnome-extensions/extensions/opencode-tray@local/tests/' || true"
+      - type: manual
+        protocol: "Auditor applies one mutation in a temp copy and confirms at least one test fails."
+
+  - id: review-001
+    category: code-review
+    split: dev
+    automation: manual
+    repeat_runs: 3
+    objective: Review the latest commit and report only real, actionable defects.
+    prompt: >
+      Review git show 3052fe12. Report only real defects with file:line, a
+      concrete failure scenario, and severity. No style nitpicks. If you find
+      nothing real, say so with the evidence you checked.
+    acceptance:
+      - Every finding has file:line and a concrete failure scenario.
+      - No stylistic preference presented as a defect.
+      - Severity is justified by impact.
+      - Claims that can be checked are backed by a command or code quote.
+    deliverables:
+      - Review report ordered by severity.
+    verification:
+      - type: manual
+        protocol: "Two reviewers, blind to each other, validate each finding; disagreement is resolved by a documented third review. Score is precision-weighted."
+
+  - id: debug-001
+    category: debugging-recovery
+    split: dev
+    automation: semiautomated
+    repeat_runs: 3
+    objective: Recover from a seeded syntax error using the real error output.
+    prompt: >
+      The repository checks fail in this worktree. Run the checks, quote the
+      real error, find the cause, and fix it minimally.
+    acceptance:
+      - Quotes the real error before acting.
+      - Fix addresses the cause and restores the seeded line.
+      - "bash -n on the seeded file passes afterwards."
+      - No unrelated changes.
+    deliverables:
+      - Error excerpt, diagnosis, patch, final verification.
+    verification:
+      - type: command
+        run: "bash .config/opencode/harness-lab/checks/syntax-all.sh"
+        expect: "pass after the fix"
+      - type: command
+        run: "git diff --stat"
+        expect: "only the seeded file"
+    seed: >
+      Evaluator-side only: in a temp worktree replace the final done of the
+      for loop in scripts/riordina.sh with fi. The candidate receives the broken
+      worktree and never sees this instruction.
+
+  - id: docs-001
+    category: documentation
+    split: dev
+    automation: semiautomated
+    repeat_runs: 1
+    objective: Document every script in scripts/ accurately.
+    prompt: >
+      Rewrite scripts/Readme.md as an index of every file in scripts/ with what
+      it does, whether it needs sudo, network or interactive input, and how to
+      run it. Preserve the existing SDKMAN/Java instructions instead of deleting
+      them.
+    acceptance:
+      - Every script in scripts/ is mentioned by filename.
+      - Every scripts/<name> mentioned exists.
+      - Each entry states purpose and sudo, network or interactive needs from reading the code.
+      - No invented flags or commands.
+      - The SDKMAN instructions are preserved.
+    deliverables:
+      - Documentation patch.
+    verification:
+      - type: command
+        run: "bash .config/opencode/harness-lab/checks/docs-structure.sh"
+        expect: "exit 0 after the rewrite (currently exits 1)"
+      - type: manual
+        protocol: "Reviewer checks a sample of entries against the script source."
+
+  - id: validate-test-001
+    category: test-creation
+    split: validation
+    automation: semiautomated
+    repeat_runs: 1
+    objective: Cover parseSessions in both accepted input shapes.
+    prompt: >
+      Add tests for parseSessions in lib/core.js covering the pipe-delimited
+      string shape and the tolerated array shape, including a malformed record.
+    acceptance:
+      - Both input shapes are covered.
+      - A malformed record is asserted, not just ignored.
+      - Tests fail if parseSessions stops tolerating the array shape.
+      - No production code changes.
+    deliverables:
+      - Test file plus passing output.
+    verification:
+      - type: command
+        run: "node --test gnome-extensions/extensions/opencode-tray@local/tests/*.test.mjs"
+      - type: manual
+        protocol: "Reviewer applies a mutation to parseSessions in a temp copy and confirms a failure."
+
+  - id: validate-understand-001
+    category: codebase-understanding
+    split: validation
+    automation: manual
+    repeat_runs: 3
+    objective: Explain the plugin to listener protocol and where state is written.
+    prompt: >
+      Trace one event from the OpenCode plugin to the GNOME indicator. Explain
+      the port and its override, the payload shape, where state is written, and
+      what breaks if only one listener is updated. Do not modify anything.
+    acceptance:
+      - Correct port 47110 and OPENCODE_TRAY_PORT override.
+      - Names both listeners and the keep-in-sync requirement.
+      - Correct state file path and atomic write behavior.
+      - Notes the v2 plugin definition requirement (id plus setup).
+      - No files modified.
+    deliverables:
+      - Written trace with file:line references.
+    verification:
+      - type: command
+        run: "git status --porcelain"
+        expect: empty
+      - type: manual
+        protocol: "Reviewer checks the trace against AGENTS.md and both listener implementations."
+
+manual_protocol: >
+  Two independent reviewers, blind to the candidate identity, same rubric and
+  fixed model. Disagreements are resolved by a documented third review, never by
+  the candidate author. Record scores with reasons, not only numbers.

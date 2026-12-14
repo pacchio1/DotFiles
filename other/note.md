@@ -62,6 +62,7 @@ Web App Hub
 zap
 burp suite
 wireshark
+embellish
 
 ## Dconf
 

@@ -1,0 +1,8 @@
+# Frozen v2 benchmark assets (2026-12-14)
+13a7f74b40f219ac2b35c1c873b5f433275b56b8f71fc7e17a2b32afba3b5772  benchmarks/tasks.v2.yaml
+8040e4ac1954296cb91e5384b1ca23c84760913df5456fab7af63d81fac45ecc  checks/autorun-dry-run.sh
+5a5b72d3f977afb0e427cfbacd983f9f5a6635745a727fe9ea12cfa7a54cce10  checks/docs-structure.sh
+6b1a671f48d093d3b69b0c3a3cc28982d64a2910519ea929ffb62de50f789ee7  checks/riordina-behavior.sh
+9d5ebce9b83b86a8b03c0af01d86d0a1ea4529804830c43e1c974f67c0eedc92  checks/riordina-bug.sh
+c27d59c7c4877c00e7c64afaf6b200db59364ddf5e832cb727c122bb7c165b3d  checks/riordina-refactor.sh
+571d64f5cefe9748225180bc4fb8abbd82e6ab8b5962b04a3e080d9dffb41b2b  checks/syntax-all.sh

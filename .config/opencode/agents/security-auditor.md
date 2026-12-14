@@ -1,6 +1,6 @@
 ---
 description: Security auditor and reviewer. Use for security questions, vulnerability reviews, threat modeling, triage of findings, and security audits of code, APIs, services, CLIs, and infrastructure. Automatically loads the security-audit skill and applies source-first, evidence-based security best practices.
-mode: subagent
+mode: all
 color: "#ff6b6b"
 permissions:
   - action: edit

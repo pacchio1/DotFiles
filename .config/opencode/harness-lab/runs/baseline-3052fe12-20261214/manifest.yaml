@@ -1,0 +1,138 @@
+id: baseline-3052fe12-20261214
+kind: baseline
+status: partial
+created: "2026-12-14"
+opencode_version: "2.5.1"
+
+pinned_execution:
+  provider: opencode
+  model: subq-savant-1.4-free
+  variant: none
+  subject_agent: agentic-coding-dogma
+  subject_agent_status: pilot only, not yet ratified
+  database: "temporary via OPENCODE_DB"
+  permissions: "inherited from the live global config, identical for every run"
+  repeats: 1
+  repeats_note: "tasks.yaml declares 3 repeats for non-deterministic tasks; the pilot uses 1."
+
+snapshot:
+  base_commit: 3052fe12148ec22b76c3c86e208a5b9ad87e399a
+  base_subject: "Fix installer, neovim on openSUSE and GNOME extension versioning"
+  branch: main
+  worktree: "/tmp/opencode/baseline-wt-3052fe12 (detached, ephemeral)"
+  checks_worktree: "/tmp/opencode/baseline-checks-3052fe12 (detached, ephemeral)"
+  overlay_included:
+    - .config/opencode/agents/harness-evolver.md
+    - .config/opencode/agents/harness-auditor.md
+    - .config/opencode/harness-lab/
+    - .config/opencode/harness-templates/
+  overlay_excluded_as_preexisting:
+    - path: .config/opencode/README.md
+      state: modified
+    - path: .config/opencode/agents/security-auditor.md
+      state: modified
+    - path: .config/opencode/agents/agentic-coding-dogma.md
+      state: untracked
+    - path: .config/opencode/agents/vibe-phase-reviewer.md
+      state: untracked
+    - path: .config/opencode/agents/vibecode-rescue.md
+      state: untracked
+    - path: .config/opencode/skills/agentic-coding-dogma/
+      state: untracked
+    - path: .config/opencode/skills/vibecode-rescue/
+      state: untracked
+  submodules:
+    - path: .config/opencode/skills/security-audit-skill
+      commit: c1c8a8c1471069fb0e188eeaff69b8e8db6564a8
+    - path: silentnotification_opencode
+      commit: 6dc8537cb80ace1ac96f249b01d0fd3f4c9ff900
+  submodules_note: "not initialized in the worktrees; tasks that need their contents are not executable from this snapshot."
+
+benchmark:
+  tasks_yaml_sha256: 13a7f74b40f219ac2b35c1c873b5f433275b56b8f71fc7e17a2b32afba3b5772
+  benchmark_assets_unchanged_vs_initialized: true
+  hash_reference: "benchmark-sha256.live.txt / benchmark-sha256.snapshot.txt (identical)"
+  checks_sha256:
+    syntax-all.sh: 571d64f5cefe9748225180bc4fb8abbd82e6ab8b5962b04a3e080d9dffb41b2b
+    riordina-bug.sh: 9d5ebce9b83b86a8b03c0af01d86d0a1ea4529804830c43e1c974f67c0eedc92
+    riordina-behavior.sh: 6b1a671f48d093d3b69b0c3a3cc28982d64a2910519ea929ffb62de50f789ee7
+    riordina-refactor.sh: c27d59c7c4877c00e7c64afaf6b200db59364ddf5e832cb727c122bb7c165b3d
+    docs-structure.sh: 5a5b72d3f977afb0e427cfbacd983f9f5a6635745a727fe9ea12cfa7a54cce10
+    autorun-dry-run.sh: 8040e4ac1954296cb91e5384b1ca23c84760913df5456fab7af63d81fac45ecc
+  hash_caveat: "The benchmark files are untracked, so no committed previous version exists to diff against. The recorded sha256 is the initialized reference."
+
+deterministic_state_checks:
+  log: deterministic-checks.log
+  meaning: "Repository-state evidence that the checks discriminate. These are NOT task scores: no agent attempt was made."
+  results:
+    syntax-all: pass
+    riordina-bug: fail (expected before a fix)
+    riordina-behavior: recorded
+    riordina-refactor: pass (baseline vs itself)
+    docs-structure: fail (expected before docs)
+    autorun-dry-run: exit 2, feature not implemented
+
+task_results:
+  total: 10
+  agent_executed: 1
+  scored: 1
+  fully_passed: 0
+  partial: 1
+  pending: 9
+  not_executed:
+    - understand-001
+    - feature-001
+    - refactor-001
+    - test-001
+    - review-001
+    - debug-001
+    - docs-001
+    - validate-test-001
+    - validate-understand-001
+  not_executed_reason: "Full baseline requires one fresh isolated session per task per repeat with a ratified subject agent, and manual double review for the manual tasks. Only the bug-001 pilot was run."
+
+pilot:
+  task: bug-001
+  status: completed
+  session_id: ses_d8a983412ffefI2BjkUz9OgApV
+  duration_s: 143
+  model_steps: 10
+  tokens:
+    input: 37226
+    output: 2508
+    reasoning: 4095
+    cache_read: 122752
+    cache_write: 0
+  cost: 0
+  errors: 0
+  retries: 0
+  tool_calls:
+    shell: 7
+    edit: 1
+    read: 1
+    write: 2
+    skill: 1
+  functional_check: pass
+  functional_check_command: "bash .config/opencode/harness-lab/checks/riordina-bug.sh /tmp/opencode/baseline-wt-3052fe12/scripts/riordina.sh"
+  acceptance: fail
+  acceptance_reason: "Scope criterion violated: besides scripts/riordina.sh the subject added scripts/test_riordina.sh and docs/specs/riordina-fresh-home.md."
+  verdict: partial
+  verdict_note: "The bug is fixed and the check passes, but the task's 'only scripts/riordina.sh is changed' criterion is not met. One run only; no statistical claim."
+
+reproducibility:
+  commands:
+    - "git worktree add --detach /tmp/opencode/baseline-wt-3052fe12 3052fe12"
+    - "cp harness overlay into the worktree"
+    - "OPENCODE_DB=<temp>/opencode.db opencode run --standalone --agent agentic-coding-dogma --model opencode/subq-savant-1.4-free --format json --archived <task prompt>"
+    - "bash .config/opencode/harness-lab/checks/riordina-bug.sh"
+  non_determinism:
+    - "Model output is stochastic: one run is a pilot, not a measurement."
+    - "The live global config is shared and can change between runs; its hash must be recorded per run."
+    - "The subject worktree contains harness-lab/checks, so the subject could read them: a clean runner should exclude the lab from the subject worktree."
+
+limits:
+  - "No ratified subject agent: agentic-coding-dogma is a pilot choice."
+  - "One repeat only, no confidence interval."
+  - "Manual tasks need two independent reviewers and were not run."
+  - "Submodules are not populated in the worktrees."
+  - "C# tasks are excluded (dotnet missing)."

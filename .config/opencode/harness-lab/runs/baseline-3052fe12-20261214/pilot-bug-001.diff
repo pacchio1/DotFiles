@@ -1,0 +1,12 @@
+diff --git a/scripts/riordina.sh b/scripts/riordina.sh
+index 82aefb9e..56ad27bc 100755
+--- a/scripts/riordina.sh
++++ b/scripts/riordina.sh
+@@ -19,6 +19,7 @@ for file in "${files[@]}"; do
+     esac
+ 
+     if [ -n "$destination" ]; then
++      mkdir -p "$(dirname "$destination")"
+       if mv -v "$source" "$destination"; then
+         echo "File $file spostato con successo in $destination"
+       else

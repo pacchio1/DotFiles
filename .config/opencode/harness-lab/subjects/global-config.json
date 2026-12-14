@@ -1,0 +1,112 @@
+{
+  "captured_at": "2026-12-14T17:49:51+01:00",
+  "opencode_version": "2.5.1",
+  "source": "opencode debug config + sha256sum",
+  "config_sources": [
+    {
+      "type": "document",
+      "path": null
+    },
+    {
+      "type": "document",
+      "path": "/var/home/mark/.config/opencode/opencode.jsonc"
+    },
+    {
+      "type": "directory",
+      "path": "/var/home/mark/.config/opencode"
+    },
+    {
+      "type": "directory",
+      "path": "/var/home/mark/.opencode"
+    }
+  ],
+  "provider_ids": [
+    "console-openrouter",
+    "opencode"
+  ],
+  "mcp_servers": [
+    "playwright"
+  ],
+  "files_sha256": [
+    {
+      "sha256": "a03ed97a456654aefb4a5737ce5b60e181fb557d5fb1a9b560a937e0a10347c6",
+      "path": "/var/home/mark/.config/opencode/agents/agentic-coding-dogma.md"
+    },
+    {
+      "sha256": "06add5bf65414c06223aaf5ab5431340ef6aab420b62fbc008c35364dee5b139",
+      "path": "/var/home/mark/.config/opencode/agents/harness-auditor.md"
+    },
+    {
+      "sha256": "bfd55184e193719f75fc8aafe2f6229a34ab3f4a18dc537232e708504acde9a0",
+      "path": "/var/home/mark/.config/opencode/agents/harness-evolver.md"
+    },
+    {
+      "sha256": "752c4893b7a286e9e4c3576cd25c17cac690bf1d288edf4ad016f76b74242396",
+      "path": "/var/home/mark/.config/opencode/agents/security-auditor.md"
+    },
+    {
+      "sha256": "738669292ef4b585b5718bc401af919cf2657b84c51b9cb82280226f625b638c",
+      "path": "/var/home/mark/.config/opencode/agents/vibecode-rescue.md"
+    },
+    {
+      "sha256": "f8a8e1a0d95621a46b1cdff6f94311138fc6dfa3a063efbb9ee53da5d330921a",
+      "path": "/var/home/mark/.config/opencode/agents/vibe-phase-reviewer.md"
+    },
+    {
+      "sha256": "da22c72ef2608c22e67557cbd6a9776b2d6512509b5f0fd92d4c8db53173bb2a",
+      "path": "/var/home/mark/.config/opencode/commands/vikunja.md"
+    },
+    {
+      "sha256": "e96773ff22f9e49d303c35aad857b035868face273c027421bb4595f5825c159",
+      "path": "/var/home/mark/.config/opencode/opencode.jsonc"
+    },
+    {
+      "sha256": "2460d04193af485b907bdb808e74a446d4e3f84317605b4a9977c6cc72ca5c65",
+      "path": "/var/home/mark/.config/opencode/plugins/opencode-tray.js"
+    },
+    {
+      "sha256": "4a9f896578529d97a77184a585dcab83457134af130d092ad4ee27f63e979f47",
+      "path": "/var/home/mark/.config/opencode/skills/agentic-coding-dogma/SKILL.md"
+    },
+    {
+      "sha256": "0b59069cfffa491ef025a4b0b11a6525c76b7bbc40adb61bf7086f1b0688454d",
+      "path": "/var/home/mark/.config/opencode/skills/bluefin-linux-pro/SKILL.md"
+    },
+    {
+      "sha256": "93a8c3455dd54a1aa5348c4b7bc8dcf57d2180e7619a753c4d4ca731d3339347",
+      "path": "/var/home/mark/.config/opencode/skills/bt-wifi-coexistence-fix/SKILL.md"
+    },
+    {
+      "sha256": "5ba9974238364bf925352a08f715241b1cfa395d2ab32a3096c1f712e0c51d05",
+      "path": "/var/home/mark/.config/opencode/skills/lvm-vdo-dev-storage/SKILL.md"
+    },
+    {
+      "sha256": "92cec84d4275708a9d66d08dd62d5eda1b0b0c005a00b689843cfb251e2ee260",
+      "path": "/var/home/mark/.config/opencode/skills/rpi-flash-fix/SKILL.md"
+    },
+    {
+      "sha256": "5e3e96a1e438d8f35fef0a1e38f02d4f00e2bdf910401b7dfe00e6779c6dac85",
+      "path": "/var/home/mark/.config/opencode/skills/security-audit-skill/skills/security-audit/SKILL.md"
+    },
+    {
+      "sha256": "f0f10578962281277c2ce6ad6fbef719ef2ae63e99f986b75ed4e7299133505e",
+      "path": "/var/home/mark/.config/opencode/skills/skill-creator/SKILL.md"
+    },
+    {
+      "sha256": "1158caa6750621905bcef36847099754bd0f179fb8b171de50dbd110e1a4f70c",
+      "path": "/var/home/mark/.config/opencode/skills/ui-visual-check/SKILL.md"
+    },
+    {
+      "sha256": "e02a0a8456cfff635f390c3a5f837e0d681806dd249bb768f833fb45839e9f29",
+      "path": "/var/home/mark/.config/opencode/skills/vibecode-rescue/SKILL.md"
+    }
+  ],
+  "excluded": [
+    "provider endpoints and headers",
+    "credentials and auth material",
+    "service.json",
+    "cli.json",
+    "node_modules"
+  ],
+  "note": "Absolute paths are recorded because this file is runtime registration, not transferable knowledge."
+}
