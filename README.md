@@ -55,6 +55,9 @@ cd ; mkdir git; cd git; git clone <https://github.com/pacchio1/DotFiles.git> && 
 - `daily.sh` — Configurazione bash quotidiana (alias, prompt, plugin)
 - `.bash_aliases` — Alias personalizzati
 
+### .config/fish/
+- `conf.d/aliases.fish` — Porting fish di `.bash_aliases` (caricato via symlink in `~/.config/fish/conf.d/`)
+
 ## Struttura dei File
 
 ```
