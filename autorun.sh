@@ -76,6 +76,9 @@ links() {
 	link_file "$REPO_DIR/bashrc/daily.sh" "$HOME/.bashrc"
 	link_file "$REPO_DIR/bashrc/.bash_aliases" "$HOME/.bash_aliases"
 
+	# fish (porting degli alias bash; il resto della config fish resta locale)
+	link_file "$REPO_DIR/.config/fish/conf.d/aliases.fish" "$HOME/.config/fish/conf.d/aliases.fish"
+
 	# i3
 	link_file "$REPO_DIR/.config/i3/config" "$HOME/.config/i3/config"
 	link_file "$REPO_DIR/.config/i3/mine.conf" "$HOME/.config/i3/mine.conf"
