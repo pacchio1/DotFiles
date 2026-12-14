@@ -15,7 +15,7 @@ paths:
 
 repositories: []
 # - id: dotfiles
-#   path: /var/home/mark/git/DotFiles
+#   path: ~/git/your-project
 #   lab: .config/opencode/harness-lab
 #   stack: [bash, gnome-shell-js, python, csharp, opencode-config]
 #   model: null

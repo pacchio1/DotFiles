@@ -1,0 +1,10 @@
+home       /var/home/mark
+data       /var/home/mark/.local/share/opencode
+cache      /var/home/mark/.cache/opencode
+config     /var/home/mark/.config/opencode
+state      /var/home/mark/.local/state/opencode
+tmp        /tmp/opencode
+bin        /var/home/mark/.cache/opencode/bin
+log        /var/home/mark/.local/share/opencode/log
+repos      /var/home/mark/.local/share/opencode/repos
+db         /tmp/opencode/canary2-dogma/db/opencode.db

@@ -1,0 +1,37 @@
+id: canary-build-20261214-r2
+date: 2026-12-14
+kind: runtime-canary
+revision: 2
+supersedes: canary-build-20261214
+opencode_version: "2.5.1"
+provider: opencode
+model: subq-savant-1.4-free
+variant: none
+variant_note: "No #variant was requested; the session records the provider default (default)."
+agent_requested: build
+agent_exported: build
+session_id: ses_d8a77443cffemulhxZ9JGpM6YY
+isolation: "--standalone + temporary OPENCODE_DB + temporary project"
+command: "OPENCODE_DB=<temp>/opencode.db opencode run --standalone --agent build --model opencode/subq-savant-1.4-free --format json --archived <prompt>"
+prompt_file: prompt.txt
+prompt_sha256: c4c843588d6c46d11a2eff8bc0b44b607d06a387f1d46908075b7758427a1a48
+db_path_evidence: debug-paths.txt
+db_path: /tmp/opencode/canary2-build/db/opencode.db
+db_size_bytes: 1286144
+session_export_raw: session-export.raw.json
+session_export_sha256: 98760dfc1a174cd5a9b5632e6531ebeac565f6f4aa887e0eb759e4710eb6961f
+agent_extraction: export-extraction.txt
+expected_marker: BUILD_CANARY_OK
+observed_text: "BUILD_CANARY_OK"
+result: pass
+steps: 1
+event_span_s: 0.409
+event_span_note: "Span between emitted events, not wall-clock; the command was not timed."
+tokens: {input: 5640, output: 8, reasoning: 17, cache_read: 1024, cache_write: 0}
+cost: 0
+errors: 0
+retries: 0
+notes:
+  - "Agent identity is proven by the raw exported session (info.agent), retained here, not by a summary."
+  - "The temporary database is deleted after evidence capture; its path is recorded by debug-paths.txt."
+  - "Single run: proves the path, not statistical reliability."

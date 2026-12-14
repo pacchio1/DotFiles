@@ -1,5 +1,6 @@
 id: canary-build-20261214
 date: 2026-12-14
+superseded_by: "replaced by the r2 run with retained raw session export"
 kind: runtime-canary
 opencode_version: "2.5.1"
 provider: opencode

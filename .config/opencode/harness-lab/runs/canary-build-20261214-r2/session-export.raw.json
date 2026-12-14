@@ -1,0 +1,104 @@
+{
+  "info": {
+    "id": "ses_d8a77443cffemulhxZ9JGpM6YY",
+    "projectID": "3d15cab25ff2481305d6b6dc3076198f428368f9",
+    "agent": "build",
+    "model": {
+      "id": "subq-savant-1.4-free",
+      "providerID": "opencode",
+      "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 5640,
+      "output": 8,
+      "reasoning": 17,
+      "cache": {
+        "read": 1024,
+        "write": 0
+      }
+    },
+    "outcome": "succeeded",
+    "time": {
+      "created": 1797268224982,
+      "updated": 1797268228505,
+      "busy": 1797268225626,
+      "idle": 1797268228518,
+      "archived": 1797268224992
+    },
+    "location": {
+      "directory": "/tmp/opencode/canary2-build/proj"
+    }
+  },
+  "messages": [
+    {
+      "id": "msg_27588bbe8001uMYOw6HnZohHh3",
+      "time": {
+        "created": 1797268226976
+      },
+      "text": "Reply with exactly BUILD_CANARY_OK and nothing else.",
+      "files": [],
+      "type": "user"
+    },
+    {
+      "id": "msg_27588c3bb001335m5dtQoO4igp",
+      "time": {
+        "created": 1797268227009,
+        "firstToken": 1797268228102,
+        "streamed": 1797268228502,
+        "completed": 1797268228505
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "subq-savant-1.4-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "itemId": "rs_01a27588c7c07a0c98f5ff7d56b329a1",
+            "reasoningEncryptedContent": "rt1.0.ImO+j+D08OO/t3eNB+GJdvTil2+/9EqBSl5OqSLBM4K3m/cFukJupQeoNTYQD0R4psIfrrdE250TIV95QQcWLSUl7uRjcVD5wYZfU4kmYDfCm33RxCzMInUwWsCFMohHEw=="
+          },
+          "time": {
+            "created": 1797268228106,
+            "completed": 1797268228469
+          }
+        },
+        {
+          "type": "text",
+          "text": "BUILD_CANARY_OK",
+          "native": {
+            "itemId": "msg_01a27588c5d77901922a2c4fd9b9381e",
+            "phase": "final_answer"
+          }
+        }
+      ],
+      "finish": "stop",
+      "native": {
+        "responseId": "resp_01a27588c5d77901922a2c4ef8b59236"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 5640,
+        "output": 8,
+        "reasoning": 17,
+        "cache": {
+          "read": 1024,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_27588c9a60013s71Q26OgP32LH",
+      "time": {
+        "created": 1797268228518
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    }
+  ]
+}

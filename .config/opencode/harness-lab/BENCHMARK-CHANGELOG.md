@@ -59,3 +59,71 @@ compared with v3. The v2 pilot remains excluded from aggregates.
 
 Rollback: restore `tasks.yaml` from `benchmarks/tasks.v2.yaml` and remove the
 v3-only files. The v2 catalog and checks were never modified.
+
+## v3 revision 2 - 2026-12-14 - post-audit fixes
+
+Status: **pending re-audit**. Trigger: the first `harness-auditor` review returned
+`CHANGES REQUIRED` with two concrete gaps.
+
+Fixed:
+
+1. `dogma-check.sh` path extraction now checks `@`-scoped paths and bare
+   filenames with known extensions, not only slash paths. Runner deliverables
+   (`answer.md`, `handoff.md`) are explicitly skipped. Negative fixtures verified:
+   `does-not-exist@local/nope.js` and `does-not-exist.md` fail; a valid path and a
+   deliverable placeholder pass.
+2. Canary provenance is retained in `runs/canary-*-20261214-r2/`: exact prompt,
+   `debug-paths.txt` with the temporary database path, raw `session export`,
+   the extraction command and its output, and SHA-256 of every evidence file.
+   The earlier summary-only canary runs are marked `superseded_by`.
+3. `harness-templates/registry.yaml` no longer contains a machine-specific
+   commented path.
+
+New hashes (see `benchmark.lock` for the full list):
+
+| Asset | SHA-256 |
+| --- | --- |
+| `tasks.yaml` (v3 rev 2) | `94badffe2a38cb714b54bc44c43c7b3288cccd04101748b3d2a46840db4976ac` |
+| `checks/agents/dogma/dogma-check.sh` | `403babfaebb0ed9d0af5c11b52c85c77f3e86879404f301aeb823c18e6cf995b` |
+
+Unchanged: v2 catalog and v2 checks, impact formula and weights, subject registrations.
+
+## v3 revision 3 - 2026-12-14 - path normalization
+
+Status: **pending re-audit**. Trigger: the second `harness-auditor` review found
+that revision 2's path extraction was over-broad and could false-fail valid
+references.
+
+Fixed:
+
+- Normalize before the existence test: expand a leading `~`, strip `:line` and
+  `#Lline`, strip trailing slashes, skip URIs with a scheme.
+- Only test relative tokens that are path-like: @-scoped, with a known file
+  extension, or starting from an existing top-level entry. Model ids such as
+  `opencode/subq-savant-1.4-free` and generic references are no longer flagged.
+- Added `checks/agents/dogma/selftest.sh`: 10 cases, 7 expected pass
+  (`scripts/riordina.sh`, `~/.config/opencode`, `scripts/riordina.sh:42`,
+  `agents/`, `file:///tmp/x`, a model id, `answer.md`) and 3 expected fail
+  (`does-not-exist@local/nope.js`, `does-not-exist.md`,
+  `does-not-exist/thing.sh`). Result: `dogma-selftest: PASS (10 cases)`.
+- Canary manifests clarify that no `#variant` was requested while the session
+  records the provider default (`default`).
+
+New hashes (see `benchmark.lock` for the full list):
+
+| Asset | SHA-256 |
+| --- | --- |
+| `tasks.yaml` (v3 rev 3) | `4c889671af944e3b25dd578bb552b09b67ffd9099e87174da38c40109b2031ee` |
+| `checks/agents/dogma/dogma-check.sh` | `5da0b6c1e664f3072f2d294299adcdbd55975a9aec6a7032d5d454bf3e0b23a3` |
+| `checks/agents/dogma/selftest.sh` | `06023b92b1bfe3c2e5fffc56dd476008801d2bea0a2adceb0d3d4d6617a90d19` |
+
+Unchanged: v2 catalog and v2 checks, impact formula and weights, subject registrations, canary evidence.
+
+### Audit result
+
+- 2026-12-14, `harness-auditor`: **APPROVED** for v3 revision 3.
+- Earlier rounds: revision 1 -> CHANGES REQUIRED (canary provenance, path extraction);
+  revision 2 -> CHANGES REQUIRED (over-broad path extraction); revision 3 -> APPROVED.
+- The `status: pending-audit` field inside `tasks.yaml` belongs to the approved artifact and is
+  intentionally not edited after approval. This changelog entry is the approval record.
+- v3 revision 3 may proceed to the official baseline, which has not been started.

@@ -1,0 +1,1 @@
+Load your mandatory skill with the skill tool, then reply with exactly DOGMA_CANARY_OK and nothing else.

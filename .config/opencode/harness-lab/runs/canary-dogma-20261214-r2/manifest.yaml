@@ -1,0 +1,38 @@
+id: canary-dogma-20261214-r2
+date: 2026-12-14
+kind: runtime-canary
+revision: 2
+supersedes: canary-dogma-20261214
+opencode_version: "2.5.1"
+provider: opencode
+model: subq-savant-1.4-free
+variant: none
+variant_note: "No #variant was requested; the session records the provider default (default)."
+agent_requested: agentic-coding-dogma
+agent_exported: agentic-coding-dogma
+session_id: ses_d8a771749ffeREgDpBDpZGxHu2
+isolation: "--standalone + temporary OPENCODE_DB + temporary project"
+command: "OPENCODE_DB=<temp>/opencode.db opencode run --standalone --agent agentic-coding-dogma --model opencode/subq-savant-1.4-free --format json --archived <prompt>"
+prompt_file: prompt.txt
+prompt_sha256: c97794fb37932090c79f2611ea2a14dbb0f98d4191aa2fe4e16d6de0a277ed93
+db_path_evidence: debug-paths.txt
+db_path: /tmp/opencode/canary2-dogma/db/opencode.db
+db_size_bytes: 1298432
+session_export_raw: session-export.raw.json
+session_export_sha256: cb6c0c186442866578abfcaf841f6699bae5ff986380519f7963e47b1b9ea2f6
+agent_extraction: export-extraction.txt
+expected_marker: DOGMA_CANARY_OK
+observed_text: "DOGMA_CANARY_OK"
+result: pass
+steps: 2
+event_span_s: 2.007
+event_span_note: "Span between emitted events, not wall-clock; the command was not timed."
+tokens: {input: 7992, output: 52, reasoning: 49, cache_read: 8448, cache_write: 0}
+cost: 0
+errors: 0
+retries: 0
+skill_calls: [agentic-coding-dogma]
+notes:
+  - "Agent identity is proven by the raw exported session (info.agent), retained here, not by a summary."
+  - "The temporary database is deleted after evidence capture; its path is recorded by debug-paths.txt."
+  - "Single run: proves the path, not statistical reliability."
