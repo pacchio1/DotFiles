@@ -23,6 +23,7 @@ Opzioni:
 Step disponibili (se non ne indichi nessuno vengono eseguiti tutti, in ordine):
   links        symlink, submodule, font, install-linux.sh (opencode tray)
   nvim         clone LazyVim + plugin custom
+  opencode     setup opencode (agents, skills, plugins), tray GNOME e avvio
   wallpapers   clone degli sfondi
   extensions   ripristina le estensioni GNOME (gnome-extensions/restore.sh)
   daily        (ri)collega ~/.bashrc su bashrc/daily.sh
@@ -68,6 +69,91 @@ check_prereqs() {
 	fi
 }
 
+# Vera se la sessione desktop è GNOME
+is_gnome() {
+	case "${XDG_CURRENT_DESKTOP:-}${DESKTOP_SESSION:-}" in
+	*GNOME* | *gnome*) return 0 ;;
+	esac
+	return 1
+}
+
+# Trova il repo opencode_tray: submodule dei DotFiles, poi clone in ~/git
+find_tray_dir() {
+	local cand
+	for cand in "$REPO_DIR/silentnotification_opencode" \
+		"$HOME/git/opencode_tray" \
+		"$HOME/git/silentnotification_opencode"; do
+		if [ -f "$cand/linux-start.sh" ] || [ -f "$cand/install-linux.sh" ]; then
+			printf '%s\n' "$cand"
+			return 0
+		fi
+	done
+	return 1
+}
+
+# Collega la config opencode tracciata: file principali, agents, skills, plugins
+link_opencode_config() {
+	log "Config OpenCode: agents, skills, plugins"
+	link_file "$REPO_DIR/.config/opencode/opencode.jsonc" "$HOME/.config/opencode/opencode.jsonc"
+	link_file "$REPO_DIR/.config/opencode/.gitignore" "$HOME/.config/opencode/.gitignore"
+	link_file "$REPO_DIR/.config/opencode/README.md" "$HOME/.config/opencode/README.md"
+	link_file "$REPO_DIR/.config/opencode/skills" "$HOME/.config/opencode/skills"
+	link_file "$REPO_DIR/.config/opencode/agents" "$HOME/.config/opencode/agents"
+
+	# plugin: uno per file, la cartella plugins resta locale (node_modules ecc.)
+	mkdir -p "$HOME/.config/opencode/plugins"
+	if [ -d "$REPO_DIR/.config/opencode/plugins" ]; then
+		local src
+		for src in "$REPO_DIR/.config/opencode/plugins"/*; do
+			[ -e "$src" ] || continue
+			link_file "$src" "$HOME/.config/opencode/plugins/$(basename "$src")"
+		done
+	fi
+}
+
+# Tray opencode su GNOME: installa l'estensione se manca e la avvia
+start_opencode_tray() {
+	if ! is_gnome; then
+		log "desktop non GNOME (${XDG_CURRENT_DESKTOP:-sconosciuto}): tray opencode saltato"
+		return 0
+	fi
+
+	local tray=""
+	tray="$(find_tray_dir)" || {
+		warn "repo opencode_tray non trovata: tray saltato"
+		return 0
+	}
+
+	local ext_dir="$HOME/.local/share/gnome-shell/extensions/opencode-tray@local"
+	if [ ! -d "$ext_dir" ] && [ -f "$tray/install-linux.sh" ]; then
+		log "estensione tray assente: eseguo $tray/install-linux.sh"
+		bash "$tray/install-linux.sh" || warn "install-linux.sh terminato con errori"
+	fi
+	if [ -f "$tray/linux-start.sh" ]; then
+		log "avvio tray opencode da $tray"
+		bash "$tray/linux-start.sh" || warn "linux-start.sh terminato con errori"
+	else
+		warn "linux-start.sh non trovato in $tray"
+	fi
+}
+
+# Setup completo: config, tray (solo GNOME) e avvio di opencode
+opencode_setup() {
+	link_opencode_config
+	start_opencode_tray
+
+	if ! command -v opencode >/dev/null 2>&1; then
+		warn "opencode non nel PATH: salto l'avvio"
+		return 0
+	fi
+	# avviandolo, agents/skills/plugins vengono caricati
+	if [ -t 0 ] && [ -t 1 ]; then
+		opencode || warn "opencode terminato con errori"
+	else
+		log "nessun TTY: salto l'avvio interattivo di opencode"
+	fi
+}
+
 links() {
 	log "Collegamenti da $REPO_DIR"
 
@@ -109,10 +195,7 @@ links() {
 	link_file "$REPO_DIR/.config/ghostty/config" "$HOME/.config/ghostty/config"
 
 	# opencode (i file tracciati; node_modules/package*.json restano locali)
-	link_file "$REPO_DIR/.config/opencode/opencode.jsonc" "$HOME/.config/opencode/opencode.jsonc"
-	link_file "$REPO_DIR/.config/opencode/.gitignore" "$HOME/.config/opencode/.gitignore"
-	link_file "$REPO_DIR/.config/opencode/README.md" "$HOME/.config/opencode/README.md"
-	link_file "$REPO_DIR/.config/opencode/skills" "$HOME/.config/opencode/skills"
+	link_opencode_config
 
 	# Inizializza submodule del repo
 	if [ -f "$REPO_DIR/.gitmodules" ]; then
@@ -319,7 +402,7 @@ while [ $# -gt 0 ]; do
 		usage
 		exit 0
 		;;
-	links | nvim | wallpapers | extensions | daily)
+	links | nvim | wallpapers | extensions | daily | opencode)
 		STEP_FILTER+=("$1")
 		;;
 	*)
@@ -345,6 +428,8 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 	run_step extensions extensions "desideri ripristinare le estensioni GNOME? / restore gnome extensions?"
 
 	run_step daily daily "vuoi configurare anche il daily? / do you want to configure the daily (bashrc)?"
+
+	run_step opencode opencode_setup "desideri configurare e avviare opencode (agents/skills/plugins + tray GNOME)?"
 
 	echo "è consigliato un logout (Wayland: chiudi la sessione; Alt+F2 r vale solo su X11)"
 fi
