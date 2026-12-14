@@ -1,3 +1,11 @@
 {
-  "$schema": "https://opencode.ai/config.json"
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "-y", "@playwright/mcp@latest", "--browser", "chromium", "--headless", "--no-sandbox", "--executable-path", "/tmp/opencode/chrome/chrome-linux64/chrome"]
+      }
+    }
+  }
 }

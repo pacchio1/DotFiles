@@ -1,8 +1,17 @@
 #vpn
 
 #commands
-alias ls='exa -a'
+# exa non esiste piu su tutte le distro (openSUSE Leap 16, Fedora): usa eza se c'e
+if command -v eza >/dev/null 2>&1; then
+	alias ls='eza -a'
+elif command -v exa >/dev/null 2>&1; then
+	alias ls='exa -a'
+fi
 alias ll='ls -la --color=auto'
+# neofetch non esiste piu su Leap 16/Fedora: fallback su fastfetch
+if ! command -v neofetch >/dev/null 2>&1 && command -v fastfetch >/dev/null 2>&1; then
+	alias neofetch='fastfetch'
+fi
 alias gpull='gitf && git pull'
 alias vim='nvim'
 alias ip='ip -c a'

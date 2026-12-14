@@ -1,38 +1,81 @@
-# Port Linux / GNOME del tray opencode
+# Linux / GNOME port of opencode-tray
 
-## Cosa fa
-Replica su Linux (estensione GNOME Shell) tutti i comportamenti estratti da
-`src/OpencodeTray.cs` senza toccare la logica dell'app opencode.
+GNOME Shell extension (45-50) that mirrors the Windows tray in
+`src/OpencodeTray.cs`: same states, same menu, same cost accounting and same
+cost report. Only the shell integration differs (panel indicator instead of
+the notification area).
 
-## Architettura
-- **Plugin** (`plugin/opencode-tray.js`): **invariato**. Continua a fare POST su `127.0.0.1:47110`.
-- **Listener** (`listener/opencode-tray-listener.py`): ascolta la porta, scrive `/tmp/opencode-tray-state.json`.
-- **Estensione** (`extension.js`): indicatore nella panel (sinistra dell'orologio), menu con stati, costi, progetti, toggle, exit.
+## Architecture
 
-## Comportamenti estratti da OpencodeTray.cs
-- Icona colorata: nero (idle), verde (working), giallo (attention)
-- Menu: stato + numero istanze, stima costi, elenco progetti (attivi/fermi), azzera costi, info costi
-- Toggle: popup, suono, flash, avvia con sessione
-- Apri cartelle: configurazione opencode, installazione, configurazione tray
-- Exit / disattivazione
-- Lettura costi da `~/.cache/opencode/models.json` (stesso path Linux)
-- File di stato atomico (`/tmp/...`) per non perdere i totali al riavvio
+- **Plugin** (`plugin/opencode-tray.js`): unchanged on both platforms. POSTs
+  JSON to `127.0.0.1:47110`.
+- **Listener** (`listener/opencode-tray-listener.py`): the Linux equivalent of
+  the Windows `StateServer`. Validates the POST, adds `receivedAt` when the
+  sender has no `ts`, and writes the state file atomically
+  (`/tmp/opencode-tray-state.json` by default, `OPENCODE_TRAY_STATE_FILE` to
+  override).
+- **Model** (`lib/core.js`): pure-JS port of `ModelStat`, `SessionStat`,
+  `Instance` and `TrayApp` from the C# tray. It has no GNOME imports, so it is
+  tested with Node on any platform.
+- **Extension** (`extension.js`): GNOME shell only: icon, menu, notifications,
+  sound, autostart, panel position and the cost window.
 
-## Installazione rapida
+## Behaviour parity with Windows
+
+| Windows (`OpencodeTray.cs`) | GNOME |
+| --- | --- |
+| Icon black / green / yellow / red | `assets/icon-{idle,working,attention,quota}.svg` |
+| Worst state across instances | `TrayModel.recompute()` in `lib/core.js` |
+| Session timeout `heartbeatTimeoutSec` | same, using payload `ts`/`receivedAt` |
+| Cost as delta of cumulative values | same (`deltaModel`) |
+| Restart of opencode: totals never go backwards | `absolute` delta branch |
+| "Reset cost count" baseline | `cost-base.json` |
+| Totals and last values survive a tray restart | `cost-totals.json` |
+| `cost-base.txt` / `cost-totals.txt` | JSON equivalents (same data) |
+| Project list sorted by last activity | same (`instanceList`), only live non-idle instances |
+| Per-project cost in the project list | removed in both; it stays in the cost report |
+| Home/root sessions are not projects | same filter in plugin, C# and `core.js` |
+| Cost report (models, tokens, 24h, 7d, projection) | same text, `buildReport()` |
+| Notification popup / warning sound | `Main.notify` / `canberra-gtk-play` |
+| Start with Windows | autostart `.desktop` ("Avvia con la sessione") |
+| `--test-attention` etc. | `tools/send-test-state.py` |
+| Panel position | GNOME-only extra (left / center / right) |
+
+Blinking is intentionally not implemented on GNOME: the icon keeps a fixed
+colour (the "flash" switch is kept for menu parity but has no visual effect).
+
+## Files written
+
+| File | Content |
+| --- | --- |
+| `/tmp/opencode-tray-state.json` | last payload from the plugin (atomic) |
+| `~/.config/opencode-tray/settings.json` | port, popup, sound, timeout, autostart, position |
+| `~/.config/opencode-tray/cost-totals.json` | accumulated totals per project/model + last cumulative values per session |
+| `~/.config/opencode-tray/cost-base.json` | baseline of "Reset cost count" |
+| `~/.config/opencode-tray/cost-report.txt` | last generated cost report |
+| `~/.config/opencode-tray/tray.log` | state changes and autostart events |
+
+`OPENCODE_TRAY_CONFIG_DIR` overrides the config directory (used by tests).
+
+## Installation
+
 ```bash
-# 1. Copia l'estensione
-mkdir -p ~/.local/share/gnome-shell/extensions/opencode-tray@local
-cp -r gnome-extension/* ~/.local/share/gnome-shell/extensions/opencode-tray@local/
-chmod +x ~/.local/share/gnome-shell/extensions/opencode-tray@local/listener/*.py
-
-# 2. Avvia listener (in background)
-python3 ~/.local/share/gnome-shell/extensions/opencode-tray@local/listener/opencode-tray-listener.py &
-
-# 3. Ricarica GNOME Shell (Alt+F2 -> r su X11; su Wayland disconnetti e rientra)
-# 4. Attiva estensione con GNOME Tweaks / Extensions o via gsettings
+bash install-linux.sh
+# then reload GNOME Shell: Alt+F2 r (X11) or disconnect/reconnect (Wayland)
 ```
 
-## Note
-- Per mettere l'indicatore esattamente a sinistra dell'orologio: `Main.panel.addToStatusArea(..., 0, "right")`; se l'orologio è nel centro potrebbe servire un indice diverso a seconda della versione GNOME.
-- La stima costi completa (token, proiezioni settimanali/mensili) richiede il parsing del campo `models` inviato dal plugin; il script `cost-info-window.py` mostra lo stato attuale come primo passo.
-- Non sono stati aggiunti file alla logica di `opencode` o al plugin JS (come richiesto).
+Manual start / fake state:
+
+```bash
+bash linux-start.sh
+python3 ~/.local/share/gnome-shell/extensions/opencode-tray@local/tools/send-test-state.py attention
+```
+
+## Tests
+
+```bash
+node --test "tests/**/*.test.mjs"      # model, plugin, listener, static checks
+bash tests/gnome/nested-session.sh     # real nested GNOME Shell (Linux only)
+```
+
+See `tests/gnome/README.md` for details.
