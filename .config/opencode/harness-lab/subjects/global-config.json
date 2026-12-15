@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-14T17:49:51+01:00",
+  "captured_at": "2026-12-15T19:16:14+01:00",
   "opencode_version": "2.5.1",
   "source": "opencode debug config + sha256sum",
   "config_sources": [
@@ -29,7 +29,7 @@
   ],
   "files_sha256": [
     {
-      "sha256": "a03ed97a456654aefb4a5737ce5b60e181fb557d5fb1a9b560a937e0a10347c6",
+      "sha256": "275c92d41ca615d024d3098b2e4d08aecaf0d2f38ed1738ac306bf085cfd7b9a",
       "path": "/var/home/mark/.config/opencode/agents/agentic-coding-dogma.md"
     },
     {
@@ -37,7 +37,7 @@
       "path": "/var/home/mark/.config/opencode/agents/harness-auditor.md"
     },
     {
-      "sha256": "bfd55184e193719f75fc8aafe2f6229a34ab3f4a18dc537232e708504acde9a0",
+      "sha256": "c5988e783bdd2bb53c1f7666ad9862d104e9613454df0458716dc99e9008d641",
       "path": "/var/home/mark/.config/opencode/agents/harness-evolver.md"
     },
     {

@@ -11,7 +11,7 @@
 # - Quality is never traded for fewer tokens.
 
 version: 3
-revision: 3
+revision: 4
 status: pending-audit
 initialized: "2026-12-14"
 project: DotFiles
