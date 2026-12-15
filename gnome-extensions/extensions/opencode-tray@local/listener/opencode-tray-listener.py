@@ -25,6 +25,51 @@ PORT = int(os.getenv("OPENCODE_TRAY_PORT", "47110"))
 # (and so the same listener can run on non-Linux systems).
 OUT = os.getenv("OPENCODE_TRAY_STATE_FILE", "/tmp/opencode-tray-state.json")
 MAX_BODY = 8 * 1024 * 1024
+# Meta-Harness autonomy switch, shared with harness-evolver (Phase 0) and the
+# GNOME tray toggle: the `enabled:` key of this YAML file. The listener binds
+# localhost only, so POST /harness-autonomy is a local-only control channel
+# (e.g. for the Windows tray); the GNOME extension writes the file directly.
+AUTONOMY_FILE = os.path.expanduser(os.getenv(
+    "OPENCODE_HARNESS_AUTONOMY_FILE",
+    "~/.local/share/opencode/harness/autonomy.yaml"))
+AUTONOMY_PATH = "/harness-autonomy"
+
+
+def autonomy_enabled_from_yaml(text):
+    """enabled: false/no/off/0 -> False; anything else (or absent) -> True."""
+    for line in (text or "").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("enabled:"):
+            value = stripped.split(":", 1)[1].split("#", 1)[0].strip().lower()
+            return value not in ("false", "no", "off", "0")
+    return True
+
+
+def with_autonomy_enabled(text, on):
+    """Return `text` with the top-level enabled: key set to on/off.
+
+    Replaces the first existing key in place; otherwise inserts it after
+    `version:` (or creates a minimal `version: 1` header on an empty file).
+    Mirrors withAutonomyEnabled in lib/core.js.
+    """
+    value = "true" if on else "false"
+    lines = (text or "").split("\n")
+    version_at = -1
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith("enabled:"):
+            indent = line[:len(line) - len(line.lstrip())]
+            lines[i] = "%senabled: %s" % (indent, value)
+            return "\n".join(lines).rstrip("\n") + "\n"
+        if version_at < 0 and stripped.startswith("version:"):
+            version_at = i
+    if version_at >= 0:
+        lines.insert(version_at + 1, "enabled: " + value)
+    elif not (text or "").strip():
+        lines = ["version: 1", "enabled: " + value, ""]
+    else:
+        lines.insert(0, "enabled: " + value)
+    return "\n".join(lines).rstrip("\n") + "\n"
 
 
 def log_error(scope, exc):
@@ -74,6 +119,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not isinstance(data, dict):
             self._reply(400, "payload must be a json object")
             return
+        if self.path.split("?", 1)[0] == AUTONOMY_PATH:
+            self._handle_autonomy(data)
+            return
         if not data.get("state"):
             # same check as the Windows StateServer ("stato vuoto")
             self._reply(400, "missing state")
@@ -102,7 +150,45 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         self._reply(200, '{"ok":true}')
 
+    def _handle_autonomy(self, data):
+        # POST /harness-autonomy {"enabled": true|false}: set the switch that
+        # harness-evolver Phase 0 honours. Local tray apps only (127.0.0.1).
+        enabled = data.get("enabled")
+        if not isinstance(enabled, bool):
+            self._reply(400, "enabled must be a boolean")
+            return
+        try:
+            try:
+                with open(AUTONOMY_FILE, encoding="utf-8") as f:
+                    text = f.read()
+            except FileNotFoundError:
+                text = ""
+            updated = with_autonomy_enabled(text, enabled)
+            out_dir = os.path.dirname(AUTONOMY_FILE)
+            if out_dir:
+                os.makedirs(out_dir, exist_ok=True)
+            tmp = AUTONOMY_FILE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(updated)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, AUTONOMY_FILE)
+        except Exception as e:
+            self._reply(500, "autonomy write failed: " + str(e))
+            log_error("scrittura autonomy " + AUTONOMY_FILE, e)
+            return
+        self._reply(200, json.dumps({"ok": True, "enabled": enabled}))
+
     def do_GET(self):
+        if self.path.split("?", 1)[0] == AUTONOMY_PATH:
+            try:
+                with open(AUTONOMY_FILE, encoding="utf-8") as f:
+                    text = f.read()
+            except Exception:
+                text = ""
+            self._reply(200, json.dumps(
+                {"enabled": autonomy_enabled_from_yaml(text)}))
+            return
         # For debug / verify (the Windows server only answers "ok")
         try:
             with open(OUT, encoding="utf-8") as f:

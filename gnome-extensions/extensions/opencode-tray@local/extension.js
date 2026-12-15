@@ -33,6 +33,10 @@ const BASE_FILE = CONFIG_DIR + '/cost-base.json';
 const REPORT_FILE = CONFIG_DIR + '/cost-report.txt';
 const LOG_FILE = CONFIG_DIR + '/tray.log';
 const AUTOSTART_FILE = GLib.get_home_dir() + '/.config/autostart/opencode-tray.desktop';
+// Meta-Harness autonomy switch shared with harness-evolver Phase 0 (the
+// `enabled:` key). The listener also exposes it as POST /harness-autonomy.
+const HARNESS_AUTONOMY_FILE = GLib.getenv('OPENCODE_HARNESS_AUTONOMY_FILE') ||
+    GLib.get_home_dir() + '/.local/share/opencode/harness/autonomy.yaml';
 
 // Panel position on the right: 4 = fourth icon from the left.
 const PANEL_INDEX = 4;
@@ -80,6 +84,19 @@ function ensureDir(path) {
         if (!dir.query_exists(null)) dir.make_directory_with_parents(null);
     } catch (e) {
         logError(`ensureDir ${path}`, e);
+    }
+}
+
+function readText(path) {
+    try {
+        const file = Gio.File.new_for_path(path);
+        if (!file.query_exists(null)) return null;
+        const [ok, contents] = file.load_contents(null);
+        if (!ok || !contents) return null;
+        return decode(contents);
+    } catch (e) {
+        logError(`readText ${path}`, e);
+        return null;
     }
 }
 
@@ -259,6 +276,11 @@ class OpencodeTrayIndicator extends PanelMenu.Button {
         this._autostartItem.connect('toggled', (_i, v) => this._setOpt('startWithSession', v));
         this.menu.addMenuItem(this._autostartItem);
 
+        this._autonomyItem = new PopupMenu.PopupSwitchMenuItem(
+            'Auto-evolve harness', this._autonomyEnabled());
+        this._autonomyItem.connect('toggled', (_i, v) => this._setAutonomyEnabled(v));
+        this.menu.addMenuItem(this._autonomyItem);
+
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
         this._cfgItem = new PopupMenu.PopupMenuItem('Apri configurazione opencode');
@@ -313,6 +335,20 @@ class OpencodeTrayIndicator extends PanelMenu.Button {
         const cfg = positionOf(s);
         this._ext.reposition(cfg.section, cfg.index);
         this._refreshPosition();
+    }
+
+    _autonomyEnabled() {
+        return Core.autonomyEnabledFromYaml(readText(HARNESS_AUTONOMY_FILE) ?? '');
+    }
+
+    _setAutonomyEnabled(on) {
+        const text = readText(HARNESS_AUTONOMY_FILE) ?? '';
+        const updated = Core.withAutonomyEnabled(text, !!on);
+        if (!writeText(HARNESS_AUTONOMY_FILE, updated)) {
+            this._syncSwitch(this._autonomyItem, this._autonomyEnabled());
+            return;
+        }
+        appendLog(`auto-evolve harness ${on ? 'attivato' : 'disattivato'}`);
     }
 
     _setOpt(key, value) {
@@ -462,6 +498,7 @@ class OpencodeTrayIndicator extends PanelMenu.Button {
         this._syncSwitch(this._soundItem, this._settings.sound);
         this._syncSwitch(this._flashItem, this._settings.flash);
         this._syncSwitch(this._autostartItem, this._settings.startWithSession);
+        this._syncSwitch(this._autonomyItem, this._autonomyEnabled());
 
         const live = this._model.liveCount();
         this._statusItem.label.text =
