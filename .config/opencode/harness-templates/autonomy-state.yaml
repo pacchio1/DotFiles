@@ -1,0 +1,30 @@
+# Autonomy runtime state for harness-evolver. SCHEMA template.
+#
+# The live instance is ~/.local/share/opencode/harness/autonomy-state.yaml
+# (runtime state, never versioned in DotFiles). Copy this schema there and
+# keep one entry per lab id (project lab path or "global").
+#
+# The evolver appends one history entry per trigger evaluation (Phase 0),
+# including NOOP decisions, and updates cooldown/baseline pointers after an
+# autonomous baseline or iteration. Keep the last 50 entries per lab.
+
+version: 1
+
+labs: {}
+  # <lab-id>:
+  #   lab_path: <path as recorded in registry.yaml>
+  #   last_evaluation_at: null          # ISO-8601 UTC
+  #   last_decision: null               # NOOP|BASELINE_DUE|EVOLVE_DUE|AUDIT_PENDING|COOLDOWN|ESCALATE
+  #   last_triggers: []                 # e.g. [T0, T1]
+  #   last_reason: null
+  #   cooldown_until: null              # ISO-8601 UTC
+  #   last_baseline_id: null
+  #   last_candidate_id: null
+  #   last_audit_verdict: null
+  #   bootstrap: false                  # true only for the installer-written first entry
+  #   history:
+  #     - at: <ISO-8601 UTC>
+  #       decision: NOOP
+  #       triggers: []
+  #       override: false               # explicit user command overrode the decision
+  #       evidence_ref: <run dir or state pointer>

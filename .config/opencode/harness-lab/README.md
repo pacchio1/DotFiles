@@ -37,9 +37,20 @@ opencode --agent harness-evolver
 opencode run --agent harness-evolver "initialize"
 ```
 
-Then use the natural-language commands: `initialize`, `baseline`, `analyze`, `evolve`, `evolve 3`, `status`, `rollback`, `report`.
+Then use the natural-language commands: `initialize`, `baseline`, `analyze`, `evolve`, `evolve 3`, `status`, `rollback`, `report`, plus `check` and `autonomous` (below).
 
 Config changes are reloaded live, but a **running session never reloads its own agent**: every benchmark run must be a fresh session.
+
+## Autonomous trigger evaluation
+
+The evolver is not a resident daemon — it runs inside sessions — so autonomy means it evaluates its own triggers at the start of every session (Phase 0 in the agent definition) and acts on the outcome without being told `evolve`:
+
+- **Decisions:** `NOOP`, `BASELINE_DUE`, `EVOLVE_DUE`, `AUDIT_PENDING`, `COOLDOWN`, `ESCALATE`, from the evidence-only trigger table (drift, missing official baseline, pending audit, measured regression, repeated failure class, broken proof mechanics, stale baseline) defined in the agent and `specs/harness-evolver-autonomy.md`.
+- **Policy:** thresholds and budgets live in `.config/opencode/harness-templates/autonomy.yaml` (runtime/labs overrides win, in that order).
+- **State:** per-lab decisions, cooldowns and pointers live only in `~/.local/share/opencode/harness/autonomy-state.yaml` — runtime state, never versioned. Acted evaluations also write `runs/<date>-trigger-<decision>/trigger-evaluation.yaml`.
+- **Ceiling and budget:** without asking, an autonomous run may baseline, diagnose, build and audit one candidate, and snapshot `best/`; applying changes to the live tracked config always needs explicit user confirmation. One autonomous iteration per run, then the policy cooldown (default 24h). Explicit `baseline`/`evolve` commands override the decision for that session and are recorded as overrides.
+- **Commands:** `check` evaluates and records only; `autonomous` evaluates and acts; `status` includes the last trigger decision and cooldown.
+- **Tray switch:** the opencode tray menu ("Auto-evolve harness") and the listener's `POST /harness-autonomy` set `enabled:` in the runtime `autonomy.yaml`; `false` makes Phase 0 record `NOOP`/`autonomy_disabled_by_tray` (explicit chat commands still override). Absent file/key = on.
 
 ## Reproducibility contract
 
