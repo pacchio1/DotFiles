@@ -68,40 +68,6 @@ export function stateLabelShort(state) {
   return "inattivo";
 }
 
-// ------------------------------------------------------- harness autonomy
-//
-// The tray toggle for the Meta-Harness auto-evolution lives in the single
-// `enabled:` key of ~/.local/share/opencode/harness/autonomy.yaml, the same
-// file harness-evolver reads at Phase 0. Pure text functions so both the
-// bare default (no file / no key -> on) and the update rule stay testable
-// without GNOME or the filesystem.
-export function autonomyEnabledFromYaml(text) {
-  for (const line of String(text ?? "").split(/\r?\n/)) {
-    const m = line.match(/^\s*enabled\s*:\s*(\S+)\s*(?:#.*)?$/i);
-    if (m) return !/^(false|no|off|0)$/i.test(m[1]);
-  }
-  return true;
-}
-
-export function withAutonomyEnabled(text, on) {
-  const value = on ? "true" : "false";
-  const src = String(text ?? "");
-  const lines = src.split(/\r?\n/);
-  let versionAt = -1;
-  for (let i = 0; i < lines.length; i++) {
-    if (/^\s*enabled\s*:/i.test(lines[i])) {
-      lines[i] = lines[i].replace(/^(\s*enabled\s*:)\s*\S+/, `$1 ${value}`);
-      return lines.join("\n").replace(/\n*$/, "\n");
-    }
-    if (versionAt < 0 && /^\s*version\s*:/.test(lines[i])) versionAt = i;
-  }
-  const insertAt = versionAt >= 0 ? versionAt + 1 : 0;
-  if (insertAt === 0 && lines.length === 1 && lines[0] === "") lines.pop();
-  lines.splice(insertAt, 0, `enabled: ${value}`);
-  if (versionAt < 0 && src.trim() === "") lines.unshift("version: 1");
-  return lines.join("\n").replace(/\n*$/, "\n");
-}
-
 // ---------------------------------------------------------------- numbers
 
 function toLong(value) {

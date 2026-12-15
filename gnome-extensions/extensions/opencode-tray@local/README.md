@@ -44,13 +44,6 @@ the notification area).
 Blinking is intentionally not implemented on GNOME: the icon keeps a fixed
 colour (the "flash" switch is kept for menu parity but has no visual effect).
 
-The "Auto-evolve harness" switch turns the Meta-Harness auto-evolution
-(harness-evolver Phase 0) on/off; it writes the `enabled:` key of
-`~/.local/share/opencode/harness/autonomy.yaml` (absent file/key = on). The
-listener exposes the same switch at `POST /harness-autonomy
-{"enabled": true|false}` (and `GET` to read it), localhost only, for tray
-apps that cannot write the file directly.
-
 ## Files written
 
 | File | Content |
@@ -61,7 +54,6 @@ apps that cannot write the file directly.
 | `~/.config/opencode-tray/cost-base.json` | baseline of "Reset cost count" |
 | `~/.config/opencode-tray/cost-report.txt` | last generated cost report |
 | `~/.config/opencode-tray/tray.log` | state changes and autostart events |
-| `~/.local/share/opencode/harness/autonomy.yaml` | harness auto-evolve switch (`enabled:`), written by the tray toggle / listener endpoint |
 
 `OPENCODE_TRAY_CONFIG_DIR` overrides the config directory (used by tests).
 
@@ -83,7 +75,6 @@ python3 ~/.local/share/gnome-shell/extensions/opencode-tray@local/tools/send-tes
 
 ```bash
 node --test "tests/**/*.test.mjs"      # model, plugin, listener, static checks
-python3 -m unittest discover -s tests  # listener autonomy endpoint (temp files, ephemeral port)
 bash tests/gnome/nested-session.sh     # real nested GNOME Shell (Linux only)
 ```
 
