@@ -99,6 +99,8 @@ link_opencode_config() {
 	link_file "$REPO_DIR/.config/opencode/README.md" "$HOME/.config/opencode/README.md"
 	link_file "$REPO_DIR/.config/opencode/skills" "$HOME/.config/opencode/skills"
 	link_file "$REPO_DIR/.config/opencode/agents" "$HOME/.config/opencode/agents"
+	link_file "$REPO_DIR/.config/opencode/routing" "$HOME/.config/opencode/routing"
+	link_file "$REPO_DIR/scripts/oc-tier.sh" "$HOME/.local/bin/oc-tier"
 
 	# plugin: uno per file, la cartella plugins resta locale (node_modules ecc.)
 	mkdir -p "$HOME/.config/opencode/plugins"
