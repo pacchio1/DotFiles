@@ -88,6 +88,29 @@ SU RICHIESTA:
 [[cosa puoi fornire se chiesto: log, accessi, screenshot, versioni]]
 ```
 
+#### Limite di caratteri del `/goal`
+
+OpenCode rifiuta un obiettivo più lungo di **4000 caratteri**: conta tutto il
+testo dopo `/goal `. Un goal da 12k caratteri fallisce con
+`A goal objective is limited to 4000 characters`.
+
+- **Target: ≤ 3300 caratteri**, per margine.
+- Compatta senza perdere verificabilità: outcome ≤ 300 caratteri; DONE WHEN ≤ 6
+  voci da ≤ 140 caratteri ciascuna; INVARIANTS ≤ 4; ESCALATE WHEN ≤ 3;
+  CONTEXT ≤ 6 bullet serrati; OUTPUT ≤ 3; BUDGET ≤ 3 righe; ON REQUEST ≤ 2 righe.
+- Niente prosa, niente ripetizione delle istruzioni del blueprint, niente dump di
+  log: cita solo la riga decisiva dell'errore, una per riga, tra virgolette.
+- **Se non ci sta** (ordine di taglio): (1) verbosità di CONTEXT e dettagli delle
+  ipotesi → nel file di spec; (2) formulazione di DONE WHEN → comprimi, non
+  cancellare una condizione; (3) ON REQUEST → droppa. Mai tagliare o troncare
+  DONE WHEN, INVARIANTS, ESCALATE WHEN, BUDGET.
+  - I dettagli finiscono in `docs/specs/<slug>.md` e nel `/goal` resta un solo
+    riferimento: `Spec completa: docs/specs/<slug>.md — leggila prima di iniziare.`
+  - Se il file non è gradito, consegna il contesto esteso come **messaggio di
+    follow-up** da incollare subito dopo l'avvio del goal.
+- Verifica la lunghezza prima di consegnare: se non entra neppure compresso senza
+  perdere verificabilità, dichiaralo e usa il prompt one-shot.
+
 ### Blueprint prompt agentico classico
 
 ```text
@@ -169,6 +192,7 @@ L'agente deve poter rivelare e correggere i propri errori da solo, in locale.
 
 - [ ] Contesto raccolto e centralizzato; unknown dichiarati.
 - [ ] Spec scritta su file (goal o prompt agentico) e condivisa.
+- [ ] `/goal` entro 4000 caratteri (target ≤ 3300): contato prima di consegnarlo.
 - [ ] Pipeline `verify` eseguita: verde, con test integri.
 - [ ] Nessun file fuori scope modificato.
 - [ ] Ipotesi scartate riportate con il motivo.

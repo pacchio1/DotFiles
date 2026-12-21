@@ -61,15 +61,30 @@ Pick exactly one form for the suggested prompt:
 3. **Transfer the dogmas to the executor.** The suggested prompt must instruct the executing agent to: centralize context before touching code; work spec-first; build/run a single automated verification entrypoint (lint + typecheck + tests with locally mocked services, no external network or real credentials); treat green committed tests as frozen (never weaken them — escalate instead); make one change = one commit = one green verification; and stop and ask at the escalation points, within the stated budget.
 4. **Avoid micro-management.** Specify outcome, invariants, escalation points, and budget — not step-by-step commands — except for the ordered task list the one-shot blueprint calls for.
 
+## Character budget for `/goal`
+
+OpenCode rejects a goal objective longer than **4000 characters** — the whole text after `/goal ` counts. A `/goal` you suggest must fit: target **≤ 3300 characters** to leave margin.
+
+- Fill the blueprint with the shortest phrasing that stays verifiable: outcome sentence ≤ 300 chars; DONE WHEN ≤ 6 items of ≤ 140 chars each; INVARIANTS ≤ 4; ESCALATE WHEN ≤ 3; CONTEXT ≤ 6 terse bullets; OUTPUT ≤ 3; BUDGET ≤ 3 lines; ON REQUEST ≤ 2 lines.
+- No prose, no restating of the blueprint's own instructions, no log dumps: quote only the decisive error line(s), one per line, in quotes.
+- **Overflow rule** — cut in this order: (1) CONTEXT verbosity and hypothesis detail → move it to the spec file; (2) DONE WHEN wording → compress, never delete an acceptance condition; (3) ON REQUEST → drop. Never drop or truncate DONE WHEN, INVARIANTS, ESCALATE WHEN, or BUDGET.
+- If it still does not fit: put the full detail in the spec file `docs/specs/<slug>.md` (offer it as an extra code block in your reply for the user to save) and leave one pointer line in the goal's CONTEXT, e.g. `Full spec: docs/specs/<slug>.md — read it before starting.` If the user does not want a file, keep `/goal` self-contained with the compressed version and hand the detailed context over as a follow-up message to paste right after the goal starts.
+- Count before you output. Never emit a `/goal` you have not checked against the limit; if it cannot be compressed any further without losing verifiability, say so and offer the spec-file or one-shot option instead.
+
 ## Output
 
-Always answer in exactly this shape, in the user's language:
+Always answer in exactly this shape, in the user's language (the spec-file block is optional — include it only when you applied the overflow rule):
 
 ````md
 Formato scelto: /goal | prompt one-shot — <one-line reason>
 
 ```text
 <the complete prompt, ready to paste as-is>
+```
+
+Spec file da salvare in `docs/specs/<slug>.md` (solo se usata):
+```text
+<full spec detail that did not fit in the goal>
 ```
 
 Note per te (fuori dal prompt): <unknowns/assumptions the user may want to fill in before handing it off — omit this line if there are none>
