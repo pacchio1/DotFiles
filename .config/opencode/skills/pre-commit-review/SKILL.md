@@ -1,20 +1,21 @@
 ---
 name: pre-commit-review
-description: Use before EVERY git commit, without exception. Collect the diff, run the read-only `review` subagent on it, and only then proceed with the commit. Trigger keywords: commit, git commit, committare, committa, review pre-commit, prima del commit, gate review.
+description: Use before EVERY git add and EVERY git commit, without exception. Collect the diff, run the read-only `review` subagent on it, and only then proceed with staging/committing. Trigger keywords: commit, git commit, committare, committa, add, git add, stage, staging, review pre-commit, prima del commit, gate review.
 ---
 
 # Pre-commit review obbligatoria
 
-**Regola: nessun `git commit` senza aver prima eseguito questa skill e ottenuto un verdetto pulito dal subagent `review`.**
+**Regola: nessun `git add` e nessun `git commit` senza aver prima eseguito questa skill e ottenuto un verdetto pulito dal subagent `review`.**
 
-Il commit è l'ultimo passo, non il primo. Se l'utente chiede di committare e la review non è ancora stata fatta, esegui questa procedura prima di toccare `git commit`.
+Il commit è l'ultimo passo, non il primo. La skill scatta **sia su `git add`** (review dei file appena staged) **sia su `git commit`** (review del diff completo). Se l'utente chiede di aggiungere o committare e la review non è ancora stata fatta, esegui questa procedura prima di toccare `git add` / `git commit`.
 
 ## Procedura
 
 1. **Raccogli il diff** che sta per essere committato:
    - `git status --short`
    - `git diff --stat HEAD`
-   - `git diff HEAD` (copre sia le modifiche staged sia quelle unstaged sui file tracciati)
+   - `git diff --cached` (solo staged → da usare quando il trigger è `git add`)
+   - `git diff HEAD` (copre sia le modifiche staged sia quelle unstaged sui file tracciati → da usare quando il trigger è `git commit`)
    - Per i file **untracked**, elencali (`git ls-files --others --exclude-standard`) e passane il contenuto alla review: `git diff HEAD` non li include.
    - Se il diff è vuoto, fermati e segnala che non c'è nulla da revieware.
 

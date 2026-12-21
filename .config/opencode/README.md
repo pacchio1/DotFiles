@@ -124,7 +124,7 @@ Non e' un router runtime: e' solo configurazione statica. `opencode.jsonc` fissa
 
 ### Review obbligatoria prima del commit
 
-La skill `skills/pre-commit-review/SKILL.md` impone il gate: **prima di ogni `git commit`** l'agente deve raccogliere il diff (`git diff HEAD` + file untracked), lanciare il subagent `review` standard e procedere col commit solo se il verdetto è pulito. In caso di problemi gravi corregge e riesegue la review.
+La skill `skills/pre-commit-review/SKILL.md` impone il gate: **prima di ogni `git add` e di ogni `git commit`** l'agente deve raccogliere il diff (`git diff --cached` per l'add, `git diff HEAD` + file untracked per il commit), lanciare il subagent `review` standard e procedere solo se il verdetto è pulito. In caso di problemi gravi corregge e riesegue la review.
 
 È una guardrail a livello di istruzione (non un hook deterministico): l'agente la rispetta, ma per un obbligo hardware serve un plugin/hook pre-commit. `review-final` resta fuori da questo ciclo e va chiamato solo su richiesta esplicita.
 
