@@ -94,8 +94,8 @@ Il routing vive in `routing/`: ogni **slot** è un file di testo che contiene un
 | `coding` | `build` | `opencode/mimo-v2.6-flash-free` | `console-openrouter/xiaomi/mimo-v2.6-flash` |
 | `coding-fast` | `coding-fast` | `opencode/muse-ember-1.1-free` | `console-openrouter/meta/muse-ember-1.1` |
 | `coding-hard` | `coding-hard` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/deepseek/deepseek-v4.1-flash-1214` |
-| `review` | `review` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/~deepseek/deepseek-pro-latest` |
-| `review-final` | `review-final` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/~deepseek/deepseek-pro-latest` |
+| `review` | `review` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/deepseek/deepseek-v4.1-flash-1214` |
+| `review-final` | `review-final` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/deepseek/deepseek-v4.1-flash-1214` |
 
 Tutti gli slot del tier `opencode` usano modelli `-free`: non consumano crediti Console. Il tier `openrouter` usa i modelli **del provider `console-openrouter`**, cioè la chiave BYOK OpenRouter configurata dentro OpenCode Console: **non** il provider `openrouter` diretto, che richiederebbe un'API key separata e con cui i subagent falliscono con `No cookie auth credentials found`.
 
