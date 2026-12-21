@@ -88,16 +88,18 @@ cd ~/.config/opencode && npm install
 
 Il routing vive in `routing/`: ogni **slot** è un file di testo che contiene un riferimento `provider/model`, e in `opencode.jsonc` gli agenti lo leggono con `{file:routing/active/<slot>}`. Il symlink `routing/active` sceglie il tier attivo.
 
-| Slot | Agenti che lo usano | Tier `opencode` (free tier + crediti) | Tier `openrouter` |
-| ---- | ------------------- | ------------------------------------ | ----------------- |
-| `search` | `explore`, `plan`, `general` + tutti i custom in `agents/` (`agentic-coding-dogma`, `harness-auditor`, `security-auditor`, `vibe-phase-reviewer`, `vibecode-rescue`) | `opencode/hy4-flash-free` | `openrouter/tencent/hy4-flash` (+ fallback free) |
-| `coding` | `build` | `opencode/mimo-v2.6-flash-free` | `openrouter/xiaomi/mimo-v2.6-flash` (+ `glm-5.3-flash`) |
-| `coding-fast` | `coding-fast` | `opencode/muse-ember-1.1-free` | `openrouter/meta/muse-ember-1.1` |
-| `coding-hard` | `coding-hard` | `opencode/deepseek-v4.1-flash-free` | `openrouter/deepseek/deepseek-v4.1-flash-1214` (+ `mistral-5-flash`) |
-| `review` | `review` | `opencode/deepseek-v4.1-flash-free` | `openrouter/deepseek/deepseek-v4-pro` |
-| `review-final` | `review-final` | `opencode/deepseek-v4.1-flash-free` | `openrouter/moonshotai/kimi-k3.1-pro` (+ `deepseek-v4-pro`) |
+| Slot | Agenti che lo usano | Tier `opencode` (free tier + crediti) | Tier `openrouter` (BYOK via OpenCode Console) |
+| ---- | ------------------- | ------------------------------------ | --------------------------------------------- |
+| `search` | `explore`, `plan`, `general` + tutti i custom in `agents/` (`agentic-coding-dogma`, `harness-auditor`, `security-auditor`, `vibe-phase-reviewer`, `vibecode-rescue`) | `opencode/hy4-flash-free` | `console-openrouter/tencent/hy4-flash` |
+| `coding` | `build` | `opencode/mimo-v2.6-flash-free` | `console-openrouter/xiaomi/mimo-v2.6-flash` |
+| `coding-fast` | `coding-fast` | `opencode/muse-ember-1.1-free` | `console-openrouter/meta/muse-ember-1.1` |
+| `coding-hard` | `coding-hard` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/deepseek/deepseek-v4.1-flash-1214` |
+| `review` | `review` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/deepseek/deepseek-v4.1-flash-1214` |
+| `review-final` | `review-final` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/deepseek/deepseek-v4.1-flash-1214` |
 
-Tutti gli slot del tier `opencode` usano modelli `-free`: non consumano crediti Console. Il tier `openrouter` usa i modelli OpenRouter (a pagamento).
+Tutti gli slot del tier `opencode` usano modelli `-free`: non consumano crediti Console. Il tier `openrouter` usa i modelli **del provider `console-openrouter`**, cioè la chiave BYOK OpenRouter configurata dentro OpenCode Console: **non** il provider `openrouter` diretto, che richiederebbe un'API key separata e con cui i subagent falliscono con `No cookie auth credentials found`.
+
+Il catalogo di `console-openrouter` è quello esposto lato Console (al momento: `hy4-flash`, `mimo-v2.6-flash`, `muse-ember-1.1`, `deepseek-v4.1-flash-1214`, `gpt-6.2-sol`, `glm-5.3-flash`, `glm-5.3:free`, `nemotron-3-ultra-550b-a55b:free`, `toolcall-fast:free`). Modelli abilitati solo sul account OpenRouter diretto (es. `deepseek-v4-pro`, `kimi-k3.1-pro`) non compaiono qui finché la Console non li espone.
 
 **Subagent**: `explore`, `general` e gli agenti custom in `agents/` hanno un `model` esplicito che punta allo slot `search` → `hy4-flash`; così anche quando vengono spawnati non ereditano il modello del parent (senza `model` userebbero quello della sessione parent, es. `build`/`mimo`). `review` e `review-final` restano su `deepseek-v4.1-flash-free` perché è l'alternativa migliore per le review. `coding-fast` e `coding-hard` usano i rispettivi slot dedicati.
 
@@ -115,8 +117,8 @@ oc-tier openrouter   # free tier finito: tutti i modelli su OpenRouter
 
 Non e' un router runtime: e' solo configurazione statica. `opencode.jsonc` fissa il modello di ogni agente leggendo un file in `routing/active/`; il symlink `active` decide quale cartella (tier) leggere. Niente chiamate automatiche, niente switch a meta' sessione.
 
-- **Cross-provider**: nessun fallback automatico OpenCode tra `opencode` e `openrouter`; si cambia con `oc-tier`.
-- **Dentro OpenRouter**: i modelli in `providers.openrouter.models[*].body.models` usano l'array `models` nativo di OpenRouter, quindi li' il fallback e' automatico.
+- **Cross-provider**: nessun fallback automatico OpenCode tra `opencode` e `console-openrouter`; si cambia con `oc-tier`.
+- **Provider `openrouter` diretto**: non usarlo per il routing: richiede un'API key OpenRouter separata e i subagent falliscono con `No cookie auth credentials found`. Il blocco `providers.openrouter.models` in `opencode.jsonc` rimane solo per i fallback storici e non è più usato dagli slot attivi.
 - **Free tier**: i modelli `opencode/*-free` funzionano solo dentro OpenCode (non via proxy/LiteLLM). Se il limite giornaliero di un modello finisce, `oc-tier openrouter` oppure scegli a mano con `/models`.
 - `review` e `review-final` sono subagent: partono **solo su richiesta esplicita** (le descrizioni lo dicono), non dopo ogni modifica.
 
