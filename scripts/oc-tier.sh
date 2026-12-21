@@ -3,6 +3,7 @@
 #
 #   oc-tier opencode     free tier OpenCode + crediti Console (default)
 #   oc-tier openrouter   provider OpenRouter (quando i crediti OpenCode sono finiti)
+#   oc-tier free         complete free: mix di modelli free OpenCode e OpenRouter :free
 #   oc-tier status       mostra tier attivo e modello per ogni slot
 #
 # Il routing vive in ~/.config/opencode/routing/active/<slot>: ogni file contiene
@@ -12,7 +13,7 @@ set -euo pipefail
 ROUTING="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/routing"
 
 usage() {
-	sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 show_status() {
@@ -26,11 +27,14 @@ show_status() {
 }
 
 case "${1:-}" in
-	opencode|credits|free)
+	opencode|credits)
 		target="opencode"
 		;;
 	openrouter|or)
 		target="openrouter"
+		;;
+	free|complete-free|cf)
+		target="free"
 		;;
 	status|show)
 		show_status
