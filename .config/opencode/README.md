@@ -122,6 +122,12 @@ Non e' un router runtime: e' solo configurazione statica. `opencode.jsonc` fissa
 - **Free tier**: i modelli `opencode/*-free` funzionano solo dentro OpenCode (non via proxy/LiteLLM). Se il limite giornaliero di un modello finisce, `oc-tier openrouter` oppure scegli a mano con `/models`.
 - `review` e `review-final` sono subagent: partono **solo su richiesta esplicita** (le descrizioni lo dicono), non dopo ogni modifica.
 
+### Review obbligatoria prima del commit
+
+La skill `skills/pre-commit-review/SKILL.md` impone il gate: **prima di ogni `git commit`** l'agente deve raccogliere il diff (`git diff HEAD` + file untracked), lanciare il subagent `review` standard e procedere col commit solo se il verdetto è pulito. In caso di problemi gravi corregge e riesegue la review.
+
+È una guardrail a livello di istruzione (non un hook deterministico): l'agente la rispetta, ma per un obbligo hardware serve un plugin/hook pre-commit. `review-final` resta fuori da questo ciclo e va chiamato solo su richiesta esplicita.
+
 ### Spegnere il router
 
 - **Spegnere un singolo agente** (es. `review`, `review-final`): in `opencode.jsonc` aggiungi `"disabled": true` dentro l'agente.
