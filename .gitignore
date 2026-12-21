@@ -29,3 +29,4 @@ profili json/
 # Binari locali di supporto (gitleaks)
 .tools/
 .config/opencode/routing/active/
+.config/opencode/routing/active
