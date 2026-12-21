@@ -94,12 +94,12 @@ Il routing vive in `routing/`: ogni **slot** è un file di testo che contiene un
 | `coding` | `build` | `opencode/mimo-v2.6-flash-free` | `console-openrouter/xiaomi/mimo-v2.6-flash` |
 | `coding-fast` | `coding-fast` | `opencode/muse-ember-1.1-free` | `console-openrouter/meta/muse-ember-1.1` |
 | `coding-hard` | `coding-hard` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/deepseek/deepseek-v4.1-flash-1214` |
-| `review` | `review` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/deepseek/deepseek-v4.1-flash-1214` |
-| `review-final` | `review-final` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/deepseek/deepseek-v4.1-flash-1214` |
+| `review` | `review` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/~deepseek/deepseek-pro-latest` |
+| `review-final` | `review-final` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/~deepseek/deepseek-pro-latest` |
 
 Tutti gli slot del tier `opencode` usano modelli `-free`: non consumano crediti Console. Il tier `openrouter` usa i modelli **del provider `console-openrouter`**, cioè la chiave BYOK OpenRouter configurata dentro OpenCode Console: **non** il provider `openrouter` diretto, che richiederebbe un'API key separata e con cui i subagent falliscono con `No cookie auth credentials found`.
 
-Il catalogo di `console-openrouter` è quello esposto lato Console (al momento: `hy4-flash`, `mimo-v2.6-flash`, `muse-ember-1.1`, `deepseek-v4.1-flash-1214`, `gpt-6.2-sol`, `glm-5.3-flash`, `glm-5.3:free`, `nemotron-3-ultra-550b-a55b:free`, `toolcall-fast:free`). Modelli abilitati solo sul account OpenRouter diretto (es. `deepseek-v4-pro`, `kimi-k3.1-pro`) non compaiono qui finché la Console non li espone.
+Il catalogo di `console-openrouter` è quello esposto lato Console (al momento: `hy4-flash`, `mimo-v2.6-flash`, `muse-ember-1.1`, `deepseek-v4.1-flash-1214`, `~deepseek/deepseek-pro-latest`, `gpt-6.2-sol`, `glm-5.3-flash`, `glm-5.3:free`, `nemotron-3-ultra-550b-a55b:free`, `toolcall-fast:free`). Modelli abilitati solo sul account OpenRouter diretto (es. `kimi-k3.1-pro`) non compaiono qui finché la Console non li espone.
 
 **Subagent**: `explore`, `general` e gli agenti custom in `agents/` hanno un `model` esplicito che punta allo slot `search` → `hy4-flash`; così anche quando vengono spawnati non ereditano il modello del parent (senza `model` userebbero quello della sessione parent, es. `build`/`mimo`). `review` e `review-final` restano su `deepseek-v4.1-flash-free` perché è l'alternativa migliore per le review. `coding-fast` e `coding-hard` usano i rispettivi slot dedicati.
 

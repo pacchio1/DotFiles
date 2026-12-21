@@ -19,7 +19,7 @@ Il commit è l'ultimo passo, non il primo. La skill scatta **sia su `git add`** 
    - Per i file **untracked**, elencali (`git ls-files --others --exclude-standard`) e passane il contenuto alla review: `git diff HEAD` non li include.
    - Se il diff è vuoto, fermati e segnala che non c'è nulla da revieware.
 
-2. **Lancia il subagent `review`** (quello standard, slot `review` → `console-openrouter/deepseek/deepseek-v4.1-flash-1214`), passandogli il diff raccolto. Chiedi un verdetto con i problemi in ordine di gravità (crash/sicurezza, regressioni, correttezza, test mancanti) e `file:riga`. Il subagent è read-only: non modifica file, propone correzioni nel testo.
+2. **Lancia il subagent `review`** (quello standard, slot `review` → `console-openrouter/~deepseek/deepseek-pro-latest`), passandogli il diff raccolto. Chiedi un verdetto con i problemi in ordine di gravità (crash/sicurezza, regressioni, correttezza, test mancanti) e `file:riga`. Il subagent è read-only: non modifica file, propone correzioni nel testo.
 
 3. **Gate prima del commit**:
    - **Problemi gravi** (crash, sicurezza, regressioni, correttezza): correggi e **ricomincia dal punto 1**. Non committare finché la review non è pulita.
