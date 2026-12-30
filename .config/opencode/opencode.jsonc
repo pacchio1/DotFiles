@@ -1,5 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  // Nasconde i provider non voluti (catalogo models.dev / auto-detect locale).
+  // console-openrouter resta attivo: e' il provider BYOK della Console.
+  "disabled_providers": ["openrouter", "ollama"],
   // Routing modelli: ogni slot punta a un file in routing/active/ (symlink).
   // Per cambiare tier: oc-tier opencode | oc-tier openrouter | oc-tier free | oc-tier status
   "model": "{file:routing/active/coding}",
