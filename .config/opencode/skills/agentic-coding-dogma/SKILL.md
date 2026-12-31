@@ -167,8 +167,8 @@ testo dopo `/goal `. Un goal da 12k caratteri fallisce con
 
 L'agente deve poter rivelare e correggere i propri errori da solo, in locale.
 
-1. **Un solo entrypoint**: script di verifica (es. scripts/verify.sh oppure `make verify`, o lo standard del
-   repo) che esegue, nell'ordine: lint/formatter check → typecheck → test unitari →
+1. **Un solo entrypoint**: comando standard di verifica del repo che esegue, nell'ordine:
+   lint/formatter check → typecheck → test unitari →
    test di integrazione con servizi mockati.
 2. **Mock locali, niente rete esterna**: fixture deterministiche, DB in-memory o
    container locali, niente servizi condivisi o credenziali reali nei test.

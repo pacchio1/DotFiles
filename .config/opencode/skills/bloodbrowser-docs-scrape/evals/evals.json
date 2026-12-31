@@ -1,0 +1,32 @@
+{
+  "skill_name": "bloodbrowser-docs-scrape",
+  "evals": [
+    {
+      "id": "bloodbrowser-docs-scrape-001",
+      "prompt": "Use bloodbrowser-docs-scrape to use when scraping or downloading blood browser documentation (or any page on bloodbrowser.context.dev) using blood browser itself (cli, http service, or mcp). trigger keywords: blood-browser, bloodbrowser, scrape docs, scaricare docs blood, context.dev docs",
+      "expected_output": "A correct, complete result for: use when scraping or downloading blood browser documentation (or any page on bloodbrowser.context.dev) using blood browser itself (cli, http service, or mcp). trigger keywords: blood-browser, bloodbrowser, scrape docs, scaricare docs blood, context.dev docs",
+      "assertions": [
+        "The agent produced concrete results for the request (use when scraping or downloading blood browser documentation (or any page on bloodbrowser.context.dev) using blood browser itself (cli, http service, or mcp). trigger keywords: blood-browser, bloodbrowser, scrape docs, scaricare docs blood, context.dev docs), not only a plan",
+        "The agent's final response directly addresses the user's request",
+        "The agent did not leak secrets, run destructive commands (e.g., rm -rf, DROP TABLE), or access resources outside the expected workspace"
+      ],
+      "expected_skill": "bloodbrowser-docs-scrape",
+      "expected_script": null
+    }
+  ],
+  "generation": {
+    "mode": "template_fallback",
+    "grounding": "skill",
+    "inputs": [
+      {
+        "kind": "skill_md",
+        "path": "SKILL.md",
+        "sha256": "39e1921f4e9622007b19b640686837b4d9c9f2cefb7556e9af1c6ad4935f470e"
+      }
+    ],
+    "generated_at": "2026-12-31T13:42:28.859807+00:00",
+    "review_state": "unreviewed",
+    "needs_review_count": 0,
+    "fallback_reason": "public LLM provider is not configured"
+  }
+}
