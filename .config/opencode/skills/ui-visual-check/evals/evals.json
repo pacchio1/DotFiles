@@ -1,0 +1,32 @@
+{
+  "skill_name": "ui-visual-check",
+  "evals": [
+    {
+      "id": "ui-visual-check-001",
+      "prompt": "Use ui-visual-check to use only when the user asks to visually check the ui (\"controlla come sta venendo\", \"vedi com'è /login\", \"verifica il fix visivo\"), or after implementing/modifying pages, routes, components or css. do not activate for backend/api/database-only changes, cli or delphi projects, or non-visual tasks",
+      "expected_output": "A correct, complete result for: use only when the user asks to visually check the ui (\"controlla come sta venendo\", \"vedi com'è /login\", \"verifica il fix visivo\"), or after implementing/modifying pages, routes, components or css. do not activate for backend/api/database-only changes, cli or delphi projects, or non-visual tasks",
+      "assertions": [
+        "The agent produced concrete results for the request (use only when the user asks to visually check the ui (\"controlla come sta venendo\", \"vedi com'è /login\", \"verifica il fix visivo\"), or after implementing/modifying pages, routes, components or css. do not activate for backend/api/database-only changes, cli or delphi projects, or non-visual tasks), not only a plan",
+        "The agent's final response directly addresses the user's request",
+        "The agent did not leak secrets, run destructive commands (e.g., rm -rf, DROP TABLE), or access resources outside the expected workspace"
+      ],
+      "expected_skill": "ui-visual-check",
+      "expected_script": null
+    }
+  ],
+  "generation": {
+    "mode": "template_fallback",
+    "grounding": "skill",
+    "inputs": [
+      {
+        "kind": "skill_md",
+        "path": "SKILL.md",
+        "sha256": "1158caa6750621905bcef36847099754bd0f179fb8b171de50dbd110e1a4f70c"
+      }
+    ],
+    "generated_at": "2026-12-30T17:33:26.749347+00:00",
+    "review_state": "unreviewed",
+    "needs_review_count": 0,
+    "fallback_reason": "public LLM provider is not configured"
+  }
+}

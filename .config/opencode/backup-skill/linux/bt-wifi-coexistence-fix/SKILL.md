@@ -1,6 +1,6 @@
 ---
 name: bt-wifi-coexistence-fix
-description: Use when diagnosing and fixing Bluetooth audio stutter/lag that only appears during WiFi load (speedtest, downloads, updates) on a Realtek combo chip (rtw89 / RTL8852CE, RTL8852BE, etc.) or similar WiFi/BT coexistence issues, especially on immutable Linux (Bluefin, Bazzite, Fedora Atomic/Silverblue). Also covers full system freezes/reboots caused by NVMe controller errors (Micron 2550) triggered by s2idle suspend/IO on AMD laptops, fixed with kernel kargs (nvme_core.default_ps_max_latency_us=0, pcie_port_pm=off). Trigger keywords: audio bluetooth, lag, stutter, crackle, rtw89, rtl8852ce, rtl8852b, coexistence, a2dp, aptx, 2.4GHz, firmware, freeze, crash, riavvio, reset, nvme, s2idle, suspend, Micron 2550, black screen.
+description: "Use when diagnosing and fixing Bluetooth audio stutter/lag that only appears during WiFi load (speedtest, downloads, updates) on a Realtek combo chip (rtw89 / RTL8852CE, RTL8852BE, etc.) or similar WiFi/BT coexistence issues, especially on immutable Linux (Bluefin, Bazzite, Fedora Atomic/Silverblue). Also covers full system freezes/reboots caused by NVMe controller errors (Micron 2550) triggered by s2idle suspend/IO on AMD laptops, fixed with kernel kargs (nvme_core.default_ps_max_latency_us=0, pcie_port_pm=off). Trigger keywords: audio bluetooth, lag, stutter, crackle, rtw89, rtl8852ce, rtl8852b, coexistence, a2dp, aptx, 2.4GHz, firmware, freeze, crash, riavvio, reset, nvme, s2idle, suspend, Micron 2550, black screen."
 ---
 
 # Fix BT/WiFi coexistence audio stutter
@@ -51,9 +51,9 @@ sistema atomico (i fix vanno in `/etc` e nei kargs, mai in `/usr/lib`).
      - `pkexec modinfo <driver> | grep firmware`
      - Estrai i file `.xz` (`unxz -c`) e confronta gli header/versioni.
    - Cerca il bug noto per chip + sintomo: usa `websearch` o i log kernel.
-   - Caso rtw89 (RTL8852CE): `rtw8852c_fw-2.bin` / `rtw8852c_fw-1.bin` (0.27.x
+   - Caso rtw89 (RTL8852CE): rtw8852c_fw-2.bin / rtw8852c_fw-1.bin (0.27.x
      nuovi) hanno una regressione di coexistence (Bugzilla #2349675);
-     `rtw8852c_fw.bin` (0.27.56.14, da kernel 6.11) è stabile.
+     rtw8852c_fw.bin (0.27.56.14, da kernel 6.11) è stabile.
    - Errore da evitare: modificare il firmware **BT** non aiuta; il colpevole è
      il firmware del **modulo WiFi** condiviso.
 
@@ -132,7 +132,7 @@ Rimozione: `rpm-ostree kargs --delete=...`.
 - **Ha peggiorato dopo il primo tentativo su firmware BT** → il target è
   sbagliato: il driver giusto è quello del **WiFi condiviso**, non del BT.
   Ripristina e prova l'altro target.
-- **Sysfs reset a ogni boot** (es. scrivere `firmware_class.path` via `/sys`):
+- **Sysfs reset a ogni boot** (es. scrivere firmware_class.path via /sys):
   non è persistente. Usa un karg (`rpm-ostree`) invece di una scrittura sysfs
   manuale.
 - **`/usr/lib` read-only su atomico**: non cercare di modificarlo; lavora in

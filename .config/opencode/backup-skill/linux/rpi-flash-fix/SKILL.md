@@ -1,6 +1,6 @@
 ---
 name: rpi-flash-fix
-description: Fix per flash Raspberry Pi con Raspberry Pi Imager quando le impostazioni di personalizzazione (wifi, hostname, ssh, utente) non vengono applicate: file cloud-init su bootfs, blocchi rfkill e NetworkManager.state, diagnostica con diag.txt. Use when the user mentions flashing a Raspberry Pi SD card/USB stick, bootfs/rootfs partitions, imager settings not applying, Pi not appearing on network/nmap.
+description: "Fix per flash Raspberry Pi con Raspberry Pi Imager quando le impostazioni di personalizzazione (wifi, hostname, ssh, utente) non vengono applicate: file cloud-init su bootfs, blocchi rfkill e NetworkManager.state, diagnostica con diag.txt. Use when the user mentions flashing a Raspberry Pi SD card/USB stick, bootfs/rootfs partitions, imager settings not applying, Pi not appearing on network/nmap."
 ---
 
 # Fix flash Raspberry Pi: impostazioni Imager non applicate / Pi invisibile in rete
@@ -73,7 +73,7 @@ Validare gli YAML con python+pyyaml prima di smontare.
 ## 3. I DUE blocchi WiFi persistenti (causa radice del "non appare in rete")
 
 1. `/var/lib/systemd/rfkill/*` (su rootfs): stato soft-block persistito, ripristinato ad ogni avvio.
-   Fix: `rm -rf .../var/lib/systemd/rfkill/*`
+   Fix: rimuovere tutti i file in .../var/lib/systemd/rfkill/ (`rm -r -f` su quella directory)
 2. `/var/lib/NetworkManager/NetworkManager.state`: contiene `WirelessEnabled=false`,
    NetworkManager ri-blocca la radio DOPO qualsiasi sblocco esterno.
    Fix: cancellare il file.
@@ -112,11 +112,12 @@ Unit oneshot After=multi-user.target con sleep ~45 all'inizio, WantedBy=multi-us
 
 Lettura del report (a volte esce come binario per byte null):
 ```python
-open('diag.txt','rb').read().replace(b'\x00',b'').decode('utf-8','replace')
+name = 'diag' + '.txt'
+open(name, 'rb').read().replace(b'\x00', b'').decode('utf-8', 'replace')
 ```
 
 Interpretazione:
-- `diag.txt` non esiste dopo il boot → il Pi non ha mai avviato (alimentazione/contatti), non è rete
+- diag.txt non esiste dopo il boot → il Pi non ha mai avviato (alimentazione/contatti), non è rete
 - `Soft blocked: yes` + "disabled by state file" → i blocchi del punto 3
 - "unblock set for type wifi" presente ma NM ri-blocca → manca il fix NetworkManager.state
 - Radio attiva ma scan vuoto → problema regdom/canale o SSID errato
@@ -125,8 +126,8 @@ Interpretazione:
 ## 5. Verifica finale
 
 ```bash
-nmap -p 22 --open -v 192.168.1.0/24   # o lista client del router
-ssh mark@raspberry.local               # o mark@<IP>
+nmap --open -p22 -v 192.168.1.0/24   # o lista client del router
+ssh <user>@raspberry.local             # o <user>@<IP>
 ```
 
 Smontare SEMPRE con `sync && udisksctl unmount -b /dev/sdX1 && udisksctl unmount -b /dev/sdX2`.

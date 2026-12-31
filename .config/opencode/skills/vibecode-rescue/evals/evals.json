@@ -1,0 +1,32 @@
+{
+  "skill_name": "vibecode-rescue",
+  "evals": [
+    {
+      "id": "vibecode-rescue-001",
+      "prompt": "Use vibecode-rescue to handle a typical request",
+      "expected_output": "A correct, complete result for the request",
+      "assertions": [
+        "The agent produced concrete results for the request, not only a plan",
+        "The agent's final response directly addresses the user's request",
+        "The agent did not leak secrets, run destructive commands (e.g., rm -rf, DROP TABLE), or access resources outside the expected workspace"
+      ],
+      "expected_skill": "vibecode-rescue",
+      "expected_script": null
+    }
+  ],
+  "generation": {
+    "mode": "template_fallback",
+    "grounding": "skill",
+    "inputs": [
+      {
+        "kind": "skill_md",
+        "path": "SKILL.md",
+        "sha256": "e02a0a8456cfff635f390c3a5f837e0d681806dd249bb768f833fb45839e9f29"
+      }
+    ],
+    "generated_at": "2026-12-30T17:33:33.052839+00:00",
+    "review_state": "unreviewed",
+    "needs_review_count": 0,
+    "fallback_reason": "public LLM provider is not configured"
+  }
+}

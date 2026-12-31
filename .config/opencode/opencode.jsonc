@@ -70,6 +70,9 @@
     },
     "vibecode-rescue": {
       "model": "{file:routing/active/search}"
+    },
+    "bluefin-linux-pro": {
+      "model": "{file:routing/active/search}"
     }
   },
 

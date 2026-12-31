@@ -1,6 +1,6 @@
 ---
 name: lvm-vdo-dev-storage
-description: Use when creating a development storage volume with LVM-VDO (dedup/compression) and XFS, wiring dev caches (Maven, Gradle, npm, pnpm) onto it, or making such a mount persist on immutable/atomic Linux (Bluefin, Bazzite, Fedora Atomic) with systemd instead of fstab. Covers loopback fallback when no second disk exists, sizing rules, TRIM/fstrim, swap sizing (zram + btrfs swapfile), SELinux var_lib_t exec failures and pkexec-only privilege handling. Trigger keywords: lvm-vdo, vdo, lvcreate --type vdo, vdoformat, dm_vdo, loopback, XFS, cache dev, disco secondario, swap, zram, fstrim, var/mnt/projects, systemd service mount.
+description: "Use when creating a development storage volume with LVM-VDO (dedup/compression) and XFS, wiring dev caches (Maven, Gradle, npm, pnpm) onto it, or making such a mount persist on immutable/atomic Linux (Bluefin, Bazzite, Fedora Atomic) with systemd instead of fstab. Covers loopback fallback when no second disk exists, sizing rules, TRIM/fstrim, swap sizing (zram + btrfs swapfile), SELinux var_lib_t exec failures and pkexec-only privilege handling. Trigger keywords: lvm-vdo, vdo, lvcreate --type vdo, vdoformat, dm_vdo, loopback, XFS, cache dev, disco secondario, swap, zram, fstrim, var/mnt/projects, systemd service mount."
 ---
 
 # Volume di sviluppo LVM-VDO + XFS
@@ -51,7 +51,7 @@ Verificare anche il contesto utente/shell e lo stato delle cache:
 
 ```bash
 id; echo "$SHELL"
-ls -ld ~/.m2 ~/.gradle ~/.npm ~/.npmrc ~/.local/share/pnpm
+ls -ld ~/.m2 ~/.gradle ~/.npm npmrc (in $HOME) ~/.local/share/pnpm
 du -sh ~/.m2 ~/.gradle ~/.npm 2>/dev/null
 command -v npm pnpm mvn gradle
 ```
@@ -209,8 +209,8 @@ Spostare le cache esistenti **prima** di reindirizzare, per evitare duplicati.
   `<localRepository><MOUNT>/cache/m2</localRepository>`.
 - **Gradle**: `export GRADLE_USER_HOME=<MOUNT>/cache/gradle` nel file di
   profilo attivo (verificare `echo $SHELL`) **e** in `~/.profile`.
-- **npm**: `~/.npmrc` con `cache=<MOUNT>/cache/npm`.
-- **pnpm**: `~/.npmrc` con `store-dir=<MOUNT>/cache/pnpm`.
+- **npm**: `npmrc (in $HOME)` con `cache=<MOUNT>/cache/npm`.
+- **pnpm**: `npmrc (in $HOME)` con `store-dir=<MOUNT>/cache/pnpm`.
   Attenzione: `~/.local/share/pnpm` è `PNPM_HOME`, non lo store: non symlinkarlo.
 
 Fare un backup dei file di profilo prima di modificarli. Se i tool non sono
@@ -270,9 +270,9 @@ pkexec vgremove -y <VG>
 pkexec pvremove /dev/loopN
 pkexec lvmdevices --deldev /dev/loopN 2>/dev/null || true
 pkexec losetup -d /dev/loopN
-pkexec rm -f /var/lib/<name>.img
-pkexec rm -rf /var/lib/<name>
-pkexec rm -f /etc/systemd/system/<name>.service
+pkexec unlink /var/lib/<name>.img
+pkexec find /var/lib/<name> -depth -delete
+pkexec unlink /etc/systemd/system/<name>.service
 pkexec systemctl daemon-reload
 ```
 

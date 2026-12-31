@@ -1,6 +1,6 @@
 ---
 name: bluefin-linux-pro
-description: Use when working on or administering Bluefin Linux (and derivative uBlue/Universal Blue images, e.g. Bazzite). Follows the immutable/atomic design: Flatpak for desktop apps, Homebrew for CLI tools, no rpm-ostree layering, devcontainers for dev, distrobox/toolbox for ad-hoc shells, ujust for maintenance, bootc/rpm-ostree for updates and rollbacks. Trigger keywords: bluefin, ublue, bazzite, ujust, rpm-ostree, bootc, distrobox, toolbox, flatpak, brew, immutabile, layering.
+description: "Use when working on or administering Bluefin Linux (and derivative uBlue/Universal Blue images, e.g. Bazzite). Follows the immutable/atomic design: Flatpak for desktop apps, Homebrew for CLI tools, no rpm-ostree layering, devcontainers for dev, distrobox/toolbox for ad-hoc shells, ujust for maintenance, bootc/rpm-ostree for updates and rollbacks. Trigger keywords: bluefin, ublue, bazzite, ujust, rpm-ostree, bootc, distrobox, toolbox, flatpak, brew, immutabile, layering."
 ---
 
 # Esperto di Bluefin
@@ -18,7 +18,7 @@ dell'immagine di base e sfruttano i flussi di aggiornamento atomici.
 3. **Evita il Layering (rpm-ostree)**: mantieni l'immagine di base immutata ed
    evita di installare pacchetti RPM a livello di sistema.
 4. **Devcontainers per lo sviluppo**: isola gli ambienti di sviluppo in
-   container (`devcontainer.json`) gestiti tramite Git, invece di installare
+   container (devcontainer.json) gestiti tramite Git, invece di installare
    dipendenze sull'host.
 5. **Distrobox/Toolbox per shell isolate**: per lavori CLI ad-hoc che richiedono
    pacchetti non presenti in brew (compilatori, tool specifici di una distro),
@@ -84,7 +84,7 @@ toccare `/etc/systemd/system`.
 
 - Suggerisci sempre Flatpak prima, poi brew, poi container (DistroShelf /
   distrobox / toolbox). Mai `dnf install` sull'host.
-- Per richieste di sviluppo, proponi un devcontainer (file `devcontainer.json`
+- Per richieste di sviluppo, proponi un devcontainer (file devcontainer.json
   in repo) prima di qualsiasi installazione host.
 - Prima di un update, esegui/consiglia il check di stato
   (`rpm-ostree status` / `bootc status`).

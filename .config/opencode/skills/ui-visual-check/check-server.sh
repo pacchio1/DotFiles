@@ -1,22 +1,16 @@
 #!/usr/bin/env bash
-# check-server.sh — attende che un dev server HTTP risponda 2xx/3xx.
-# Uso: bash check-server.sh <url> [timeout_sec]
-# Esempio: bash check-server.sh http://localhost:5173 30
-set -u
-
-URL="${1:?Usage: $0 <url> [timeout_sec]}"
-TIMEOUT_SEC="${2:-30}"
-
-deadline=$(( $(date +%s) + TIMEOUT_SEC ))
-
-while [ "$(date +%s)" -lt "$deadline" ]; do
-  code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$URL" 2>/dev/null || true)
-  if [[ "$code" =~ ^[23] ]]; then
-    echo "UP $code"
+# Poll a URL until it responds or timeout.
+# Usage: ./check-server.sh [url] [max_seconds]
+set -euo pipefail
+url="${1:-http://localhost:3000}"
+max="${2:-30}"
+for _ in $(seq 1 "$max"); do
+  code=$(curl -s -o /dev/null -w "%{http_code}" "$url" 2>/dev/null || true)
+  if [ "$code" != "000" ] && [ -n "$code" ]; then
+    echo "ready: $code ($url)"
     exit 0
   fi
   sleep 1
 done
-
-echo "DOWN dopo $TIMEOUT_SEC s"
+echo "timeout after ${max}s: $url" >&2
 exit 1

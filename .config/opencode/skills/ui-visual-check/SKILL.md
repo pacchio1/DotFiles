@@ -1,6 +1,6 @@
 ---
 name: ui-visual-check
-description: Use ONLY when the user asks to visually check the UI ("controlla come sta venendo", "vedi com'è /login", "verifica il fix visivo"), or after implementing/modifying pages, routes, components or CSS. Do NOT activate for backend/API/database-only changes, CLI or Delphi projects, or non-visual tasks.
+description: "Use ONLY when the user asks to visually check the UI (\"controlla come sta venendo\", \"vedi com'è /login\", \"verifica il fix visivo\"), or after implementing/modifying pages, routes, components or CSS. Do NOT activate for backend/API/database-only changes, CLI or Delphi projects, or non-visual tasks."
 ---
 
 # Check visivo della UI
@@ -14,12 +14,12 @@ Se i tools `browser_*` (MCP Playwright) sono già disponibili nella sessione, sa
 Se NON sono disponibili, ripara i prerequisiti creando/modificando i file interessati, in quest'ordine:
 
 1. **Node/npx**: verifica con `npx --version`. Se manca, fermati e segnala che va installato Node (non è auto-riparabile).
-2. **Config MCP in `opencode.json`** (root del progetto; se esiste solo `opencode.jsonc`, opera su quello):
+2. **Config MCP in opencode.json** (root del progetto; se esiste solo opencode.jsonc, opera su quello):
    - Il file non esiste → crealo con la config completa qui sotto.
-   - Esiste ma manca `mcp.playwright` → leggilo, fai il merge della chiave `mcp` e riscrivilo preservando tutto il resto (per `.jsonc` conserva i commenti).
+   - Esiste ma manca mcp.playwright → leggilo, fai il merge della chiave mcp e riscrivilo preservando tutto il resto (per jsonc conserva i commenti).
    - `--headless` è opzionale (toglilo per vedere il browser dal vivo).
-3. **Cartella `screenshots/`** → creala se manca.
-4. **`.gitignore`** → se non contiene già `screenshots/`, aggiungi la riga (sono artifact temporanei).
+3. **Cartella screenshots/** → creala se manca.
+4. **.gitignore** → se non contiene già `screenshots/`, aggiungi la riga (sono artifact temporanei).
 
 Config MCP di riferimento:
 
@@ -36,7 +36,7 @@ Config MCP di riferimento:
 }
 ```
 
-Dopo aver creato/modificato `opencode.json`: se i tools `browser_*` restano indisponibili nella sessione corrente, avvisa l'utente di riavviare opencode per caricare il MCP e fermati. Richiede comunque Node/npx e un opencode recente (`opencode upgrade`).
+Dopo aver creato/modificato opencode.json: se i tools `browser_*` restano indisponibili nella sessione corrente, avvisa l'utente di riavviare opencode per caricare il MCP e fermati. Richiede comunque Node/npx e un opencode recente (`opencode upgrade`).
 
 ## 1. Avvia (o trova) il dev server
 
@@ -44,11 +44,11 @@ Rileva stack e porta dagli indizi del repo; in caso di dubbio chiedi all'utente:
 
 | Indizio | Stack | Avvio | Porta default |
 |---|---|---|---|
-| `package.json` → `vite` | Vite | `npm run dev` | 5173 |
-| `package.json` → `next` | Next.js | `npm run dev` | 3000 |
-| `package.json` → `astro` | Astro | `npm run dev` | 4321 |
-| `app.py` con `import streamlit` | Streamlit | `.venv/bin/python -m streamlit run app.py --server.headless true` | 8501 |
-| `manage.py` | Django | `python manage.py runserver` | 8000 |
+| package.json → `vite` | Vite | `npm run dev` | 5173 |
+| package.json → `next` | Next.js | `npm run dev` | 3000 |
+| package.json → `astro` | Astro | `npm run dev` | 4321 |
+| app.py con `import streamlit` | Streamlit | `.venv/bin/python -m streamlit run app.py --server.headless true` | 8501 |
+| manage.py | Django | `python manage.py runserver` | 8000 |
 
 Verifica se risponde:
 
@@ -85,7 +85,7 @@ Per ogni rotta richiesta (default: `/`):
 - `browser_navigate` → `http://localhost:<porta><rotta>`
 - `browser_resize` 1440x900 → `browser_take_screenshot` in `screenshots/<rotta>-desktop.png` (usa fullPage per pagine lunghe)
 - `browser_resize` 390x844 → `browser_take_screenshot` in `screenshots/<rotta>-mobile.png`
-- Crea `screenshots/` se manca; sanitizza il nome: `/` → `index`, `/dashboard/settings` → `dashboard-settings`
+- Crea screenshots/ se manca; sanitizza il nome: `/` → `index`, `/dashboard/settings` → `dashboard-settings`
 
 ## 3. Diagnostica
 
@@ -117,7 +117,7 @@ Se esiste un PNG di riferimento in `design/` per la rotta, leggilo e confronta: 
 Rotte controllate: ...
 Problemi trovati e fixati: ...
 Problemi rimasti: ...
-Screenshot: screenshots/...
+Screenshot: cartella screenshots/ (vedi sopra)
 ```
 
 ## Note
@@ -125,4 +125,4 @@ Screenshot: screenshots/...
 - Serve un modello con input immagini (Claude, GPT, Gemini): è lui che "vede" gli screenshot.
 - I prerequisiti mancanti (config MCP, `screenshots/`, `.gitignore`) vengono creati automaticamente al passo 0.
 - La skill è globale (`~/.config/opencode/skills/ui-visual-check/`): vale per tutti i repo.
-- Linux: usa `curl`, `nohup`, path POSIX (`/tmp/devserver.log`, `logs/devserver.log`, `.venv/bin/python`). Assicurati che `check-server.sh` sia eseguibile (`chmod +x check-server.sh`).
+- Linux: usa `curl`, `nohup`, path POSIX (/tmp/devserver.log, logs/devserver.log, .venv/bin/python). Assicurati che `check-server.sh` sia eseguibile (`chmod +x check-server.sh`).

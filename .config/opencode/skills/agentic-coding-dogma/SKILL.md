@@ -1,6 +1,6 @@
 ---
 name: agentic-coding-dogma
-description: Use for every non-trivial coding task. Centralizes context in config files and skills, turns vague requests into a written spec (/goal or a classic agentic prompt) before writing code, avoids micro-management, and sets up an automated verification pipeline (lint + tests + mocked local services) with frozen tests the agent must never weaken. Trigger keywords: goal, spec, specifica, agentico, pipeline, test, lint, mock, verifica, contesto, AGENTS.md.
+description: "Use for every non-trivial coding task. Centralizes context in config files and skills, turns vague requests into a written spec (/goal or a classic agentic prompt) before writing code, avoids micro-management, and sets up an automated verification pipeline (lint + tests + mocked local services) with frozen tests the agent must never weaken. Trigger keywords: goal, spec, specifica, agentico, pipeline, test, lint, mock, verifica, contesto, AGENTS.md."
 ---
 
 # Agentic Coding Dogma
@@ -12,12 +12,12 @@ dichiaralo e passa al successivo.
 
 Il contesto non vive nel prompt: vive in file di config, skill e documenti del repo.
 
-1. **Raccogli** prima di toccare il codice: `AGENTS.md`, `README`, `opencode.json(c)`,
-   `.opencode/`, manifest (`package.json`, `pyproject.toml`, `Cargo.toml`, `pom.xml`…),
+1. **Raccogli** prima di toccare il codice: file AGENTS.md, README, config opencode (json/jsonc),
+   directory .opencode, manifest di progetto (package.json / pyproject.toml / Cargo.toml / pom.xml),
    `git status`, `git log`, spec esistenti, issue o messaggi d'errore testuali.
 2. **Centralizza**: ogni fatto che servirà di nuovo va scritto in un posto solo
-   (`AGENTS.md`, una skill, un file di config), non ripetuto in ogni prompt.
-   Convenzioni, comandi di build/test, path rilevanti, vincoli permanenti → `AGENTS.md`.
+   (AGENTS.md, una skill, un file di config), non ripetuto in ogni prompt.
+   Convenzioni, comandi di build/test, path rilevanti, vincoli permanenti → AGENTS.md.
 3. **Non sai qualcosa?** Prima cerca (sub agent `explore` per mappare il codice,
    `general` per indagini multi-passo), poi **CHIEDI** all'utente.
    Non inventare mai un dato critico (stack trace, accessi, log, credenziali, versioni).
@@ -109,9 +109,9 @@ testo dopo `/goal `. Un goal da 12k caratteri fallisce con
   - Se il file non è gradito, consegna il contesto esteso come **messaggio di
     follow-up** da incollare subito dopo l'avvio del goal.
 - Verifica la lunghezza prima di consegnare: se non entra neppure compresso senza
-  perdere verificabilità, dichiaralo e usa il prompt one-shot.
+  perdere verificabilità, dichiaralo e usa il template one-shot.
 
-### Blueprint prompt agentico classico
+### Blueprint agentico classico (one-shot)
 
 ```text
 ## Obiettivo
@@ -167,7 +167,7 @@ testo dopo `/goal `. Un goal da 12k caratteri fallisce con
 
 L'agente deve poter rivelare e correggere i propri errori da solo, in locale.
 
-1. **Un solo entrypoint**: `scripts/verify.sh` (o `make verify`, o lo standard del
+1. **Un solo entrypoint**: script di verifica (es. scripts/verify.sh oppure `make verify`, o lo standard del
    repo) che esegue, nell'ordine: lint/formatter check → typecheck → test unitari →
    test di integrazione con servizi mockati.
 2. **Mock locali, niente rete esterna**: fixture deterministiche, DB in-memory o
@@ -178,7 +178,7 @@ L'agente deve poter rivelare e correggere i propri errori da solo, in locale.
    - Registra l'impronta dei test congelati (es. `sha256sum test/**/* > tests.sha256`)
      e falla verificare dalla pipeline:
      ```bash
-     # scripts/check-test-integrity.sh
+     # check-test-integrity.sh
      set -euo pipefail
      sha256sum -c tests.sha256
      ```
