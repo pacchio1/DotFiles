@@ -94,13 +94,18 @@ find_tray_dir() {
 # Collega la config opencode tracciata: file principali, agents, skills, plugins
 link_opencode_config() {
 	log "Config OpenCode: agents, skills, plugins"
-	link_file "$REPO_DIR/.config/opencode/opencode.jsonc" "$HOME/.config/opencode/opencode.jsonc"
+	# La copia locale contiene anche lo stato del worker di oc-router.
+	local config="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/opencode.jsonc"
+	if [[ ! -e "$config" && ! -L "$config" ]]; then
+		install -Dm600 "$REPO_DIR/.config/opencode/opencode.jsonc" "$config"
+	fi
 	link_file "$REPO_DIR/.config/opencode/.gitignore" "$HOME/.config/opencode/.gitignore"
 	link_file "$REPO_DIR/.config/opencode/README.md" "$HOME/.config/opencode/README.md"
 	link_file "$REPO_DIR/.config/opencode/skills" "$HOME/.config/opencode/skills"
 	link_file "$REPO_DIR/.config/opencode/agents" "$HOME/.config/opencode/agents"
-	link_file "$REPO_DIR/.config/opencode/routing" "$HOME/.config/opencode/routing"
-	link_file "$REPO_DIR/scripts/oc-tier.sh" "$HOME/.local/bin/oc-tier"
+	if [[ -x "$REPO_DIR/../oc-router/install-routing.sh" ]]; then
+		"$REPO_DIR/../oc-router/install-routing.sh"
+	fi
 
 	# plugin: uno per file, la cartella plugins resta locale (node_modules ecc.)
 	mkdir -p "$HOME/.config/opencode/plugins"

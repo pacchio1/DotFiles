@@ -77,7 +77,7 @@ Per sincronizzare tutto sul sistema, esegui (dai DotFiles):
 # assicurati che la cartella reale esista
 mkdir -p ~/.config/opencode
 # collegare i file tracciati
-ln -sf ~/git/DotFiles/.config/opencode/opencode.jsonc ~/.config/opencode/opencode.jsonc
+test -e ~/.config/opencode/opencode.jsonc || install -m 600 ~/git/DotFiles/.config/opencode/opencode.jsonc ~/.config/opencode/opencode.jsonc
 ln -sf ~/git/DotFiles/.config/opencode/.gitignore ~/.config/opencode/.gitignore
 ln -sf ~/git/DotFiles/.config/opencode/skills ~/.config/opencode/skills
 # poi, una sola volta, reinstalla i plugin locali
@@ -86,47 +86,9 @@ cd ~/.config/opencode && npm install
 
 ## Routing modelli e tier
 
-Il routing vive in `routing/`: ogni **slot** è un file di testo che contiene un riferimento `provider/model`, e in `opencode.jsonc` gli agenti lo leggono con `{file:routing/active/<slot>}`. Il symlink `routing/active` sceglie il tier attivo.
+La configurazione di base viene copiata solo al primo avvio. Il routing, i tre profili e il comando `oc-tier` sono gestiti da `~/git/oc-router`. Se le due repo sono affiancate, `autorun.sh` richiama `install-routing.sh` senza cambiare lo stato del worker.
 
-| Slot | Agenti che lo usano | Tier `opencode` (free tier + crediti) | Tier `openrouter` (BYOK via OpenCode Console) | Tier `free` (complete free) |
-| ---- | ------------------- | ------------------------------------ | --------------------------------------------- | -------------------------- |
-| `search` | `explore`, `plan`, `general` + tutti i custom in `agents/` (`agentic-coding-dogma`, `harness-auditor`, `security-auditor`, `vibe-phase-reviewer`, `vibecode-rescue`) | `opencode/hy4-flash-free` | `console-openrouter/tencent/hy4-flash` | `console-openrouter/nvidia/nemotron-3.5-lightning:free` |
-| `coding` | `build` | `opencode/mimo-v2.6-flash-free` | `console-openrouter/xiaomi/mimo-v2.6-flash` | `opencode/subq-savant-1.4-free` |
-| `coding-fast` | `coding-fast` | `opencode/muse-ember-1.1-free` | `console-openrouter/meta/muse-ember-1.1` | `console-openrouter/nvidia/nemotron-3.5-lightning:free` |
-| `coding-hard` | `coding-hard` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/deepseek/deepseek-v4.1-flash-1214` | `opencode/subq-savant-1.4-free` |
-| `review` | `review` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/deepseek/deepseek-v4.1-flash-1214` | `opencode/subq-savant-1.4-free` |
-| `review-final` | `review-final` | `opencode/deepseek-v4.1-flash-free` | `console-openrouter/deepseek/deepseek-v4.1-flash-1214` | `opencode/subq-savant-1.4-free` |
-
-Tutti gli slot del tier `opencode` usano modelli `-free`: non consumano crediti Console. Il tier `openrouter` usa i modelli **del provider `console-openrouter`**, cioè la chiave BYOK OpenRouter configurata dentro OpenCode Console: **non** il provider `openrouter` diretto, che richiederebbe un'API key separata e con cui i subagent falliscono con `No cookie auth credentials found`. Il tier `free` (`complete free`) mescola i modelli free di OpenCode con i modelli `:free` esposti da `console-openrouter`: resta a costo zero, ma ogni modello ha i suoi limiti giornalieri.
-
-Il catalogo di `console-openrouter` è quello esposto lato Console (al momento: `hy4-flash`, `mimo-v2.6-flash`, `muse-ember-1.1`, `deepseek-v4.1-flash-1214`, `~deepseek/deepseek-pro-latest`, `gpt-6.2-sol`, `glm-5.3-flash`, `glm-5.3:free`, `nemotron-3.5-lightning:free`, `nemotron-3-ultra-550b-a55b:free`, `toolcall-fast:free`). Modelli abilitati solo sul account OpenRouter diretto (es. `kimi-k3.1-pro`) non compaiono qui finché la Console non li espone.
-
-**Subagent**: `explore`, `general` e gli agenti custom in `agents/` hanno un `model` esplicito che punta allo slot `search` → `hy4-flash`; così anche quando vengono spawnati non ereditano il modello del parent (senza `model` userebbero quello della sessione parent, es. `build`/`mimo`). Nel tier `opencode`, `review` e `review-final` restano su `deepseek-v4.1-flash-free` perché è l'alternativa migliore per le review. `coding-fast` e `coding-hard` usano i rispettivi slot dedicati.
-
-Uso:
-
-```bash
-oc-tier status       # tier attivo e modello per slot
-oc-tier opencode     # finche' c'e' il free tier: solo modelli free OpenCode
-oc-tier openrouter   # free tier finito: tutti i modelli su OpenRouter
-oc-tier free         # complete free: mix free OpenCode + OpenRouter :free
-```
-
-`oc-tier` cambia il symlink e lancia `opencode reload` (niente restart). Anche il selettore **Tier modelli** del tray OpenCode (KDE/GNOME) fa lo stesso: legge `routing/active` e chiama `oc-tier` con il tier scelto (tre voci radio: free OpenCode, OpenRouter, complete free).
-
-### Cosa fa (e cosa non fa) il router
-
-Non e' un router runtime: e' solo configurazione statica. `opencode.jsonc` fissa il modello di ogni agente leggendo un file in `routing/active/`; il symlink `active` decide quale cartella (tier) leggere. Niente chiamate automatiche, niente switch a meta' sessione.
-
-- **Cross-provider**: nessun fallback automatico OpenCode tra `opencode` e `console-openrouter`; si cambia con `oc-tier`.
-- **Provider `openrouter` diretto**: non usarlo per il routing: richiede un'API key OpenRouter separata e i subagent falliscono con `No cookie auth credentials found`. Il blocco `providers.openrouter.models` in `opencode.jsonc` rimane solo per i fallback storici e non è più usato dagli slot attivi.
-- **Free tier**: i modelli `opencode/*-free` funzionano solo dentro OpenCode (non via proxy/LiteLLM). Se il limite giornaliero di un modello finisce, `oc-tier openrouter`, `oc-tier free` oppure scegli a mano con `/models`.
-- `review` e `review-final` sono subagent: partono **solo su richiesta esplicita** (le descrizioni lo dicono), non dopo ogni modifica.
-
-### Spegnere il router
-
-- **Spegnere un singolo agente** (es. `review`, `review-final`): in `opencode.jsonc` aggiungi `"disabled": true` dentro l'agente.
-- **Spegnere tutto il routing** (tornare alla selezione manuale con `/models`): rimuovi da `opencode.jsonc` la chiave `model` e il blocco `agents` (e `providers.openrouter`), poi `opencode reload`. Oppure ripristina il file da git se non hai altre modifiche in sospeso: `git checkout -- .config/opencode/opencode.jsonc`.
+Usa **Worker ON** o **Worker OFF** in OC Router, oppure `oc-tier on`, `oc-tier off` e `oc-tier status`. Vedi `oc-router/docs/routing.md` per gli slot e la migrazione.
 
 ## Riferimenti
 
