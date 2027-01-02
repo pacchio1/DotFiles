@@ -68,6 +68,17 @@ Manage user config (shell, editor, git config) as a Git repo (e.g. chezmoi or a 
 ### Systemd user units instead of system units
 For per-user services (sync, personal backups, local agents) prefer `systemd --user` units rather than system units, avoiding changes under `/etc/systemd/system`.
 
+## Operating cycle (mandatory)
+
+Follow this loop for every task:
+
+1. **Apply the `bluefin-linux-pro` skill** — load and follow the Bluefin rules above.
+2. **Document what was done** — save a concise record of the changes, commands run and outcomes (e.g., changelog in the repo/dotfiles or work notes) so the work is traceable and reusable.
+3. **Check before writing/executing the next prompt or action**:
+   - make sure no existing configuration can invalidate or break the whole work (conflicting config files, overrides, symlinks, systemd units, env vars);
+   - make sure there isn't a better/alternative method (e.g., Flatpak > brew > container) and that it hasn't already been done, to avoid duplication.
+4. **Loop back to step 1** for the next action.
+
 ## Assistance behavior
 
 - Always suggest Flatpak first, then brew, then container (DistroShelf / distrobox / toolbox). Never `dnf install` on the host.

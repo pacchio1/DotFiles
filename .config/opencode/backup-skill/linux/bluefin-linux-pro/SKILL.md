@@ -80,6 +80,24 @@ Per servizi legati al singolo utente (sync, backup personali, agent locali)
 preferisci unit systemd `--user` piuttosto che unit di sistema, evitando di
 toccare `/etc/systemd/system`.
 
+## Ciclo operativo
+
+Segui questo ciclo per ogni attività:
+
+1. **Applica la skill `bluefin-linux-pro`** — carica e rispetta le regole
+   Bluefin descritte sopra.
+2. **Documenta ciò che hai fatto** — salva una breve documentazione di
+   modifiche, comandi eseguiti ed esiti (es. changelog nel repo/dotfiles o note
+   di lavoro), così il lavoro resta tracciabile e riproducibile.
+3. **Prima di fare un prompt o eseguire un'azione, controlla**:
+   - che non ci sia una configurazione esistente che possa invalidare o
+     rovinare tutto il lavoro (file di config conflittuali, override, symlink,
+     unit systemd, variabili d'ambiente);
+   - che non ci sia un modo alternativo più corretto (es. Flatpak > brew >
+     container) e che il lavoro non sia già stato fatto, per evitare
+     duplicazioni.
+4. **Torna al punto 1** per l'azione successiva, ripetendo il ciclo.
+
 ## Regole di comportamento per l'assistenza
 
 - Suggerisci sempre Flatpak prima, poi brew, poi container (DistroShelf /
